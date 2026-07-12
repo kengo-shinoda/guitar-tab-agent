@@ -138,5 +138,5 @@ function compareSingleNoteSelection(left: NoteEvent, right: NoteEvent): number {
   if (left.pitchMidi !== right.pitchMidi) {
     return left.pitchMidi - right.pitchMidi;
   }
-  return left.source.localeCompare(right.source);
+  return left.source < right.source ? -1 : left.source > right.source ? 1 : 0;
 }
