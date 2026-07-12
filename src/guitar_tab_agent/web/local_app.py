@@ -222,6 +222,11 @@ def render_index_html() -> str:
       --success: #15803D;
       --paper-surface: #FFFFFF;
       --paper-text: #15181D;
+      --paper-line: #667085;
+      --paper-fret: #C9D2DD;
+      --paper-fret-strong: #98A2B3;
+      --paper-strong: #15181D;
+      --paper-accent: #0F9F92;
       --shadow-card: 0 1px 2px rgb(16 24 40 / 0.05);
       color-scheme: light dark;
     }}
@@ -242,6 +247,9 @@ def render_index_html() -> str:
         --paper-surface: #F5F7FA;
         --paper-text: #15181D;
       }}
+    }}
+    [hidden] {{
+      display: none !important;
     }}
     * {{
       box-sizing: border-box;
@@ -294,29 +302,17 @@ def render_index_html() -> str:
       min-height: 0;
       width: auto;
     }}
-    input[type="file"] {{
-      background: transparent;
+    #audio-file {{
       border: 0;
-      margin: 0;
-      max-width: 100%;
-      min-height: 40px;
+      clip: rect(0 0 0 0);
+      clip-path: inset(50%);
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
       padding: 0;
-    }}
-    input[type="file"]::file-selector-button {{
-      background: var(--primary);
-      border: 1px solid var(--primary);
-      border-radius: 8px;
-      color: #ffffff;
-      cursor: pointer;
-      font: inherit;
-      font-weight: 600;
-      margin-right: 12px;
-      min-height: 40px;
-      padding: 8px 14px;
-    }}
-    input[type="file"]::file-selector-button:hover {{
-      background: var(--primary-hover);
-      border-color: var(--primary-hover);
+      position: absolute;
+      white-space: nowrap;
+      width: 1px;
     }}
     input:focus-visible,
     button:focus-visible,
@@ -342,7 +338,8 @@ def render_index_html() -> str:
       border-color: var(--primary);
       color: #ffffff;
     }}
-    .button-primary:hover:not(:disabled) {{
+    .button-primary:hover:not(:disabled),
+    .file-picker-label:hover {{
       background: var(--primary-hover);
       border-color: var(--primary-hover);
     }}
@@ -389,6 +386,22 @@ def render_index_html() -> str:
     .drop-zone.is-dragover {{
       border-color: var(--primary);
       background: color-mix(in srgb, var(--primary) 8%, var(--sub-surface));
+    }}
+    .file-picker-label {{
+      background: var(--primary);
+      border: 1px solid var(--primary);
+      border-radius: 8px;
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      font-weight: 600;
+      justify-content: center;
+      min-height: 40px;
+      padding: 8px 14px;
+    }}
+    #audio-file:focus-visible + .file-picker-label {{
+      outline: 3px solid color-mix(in srgb, var(--primary) 35%, transparent);
+      outline-offset: 2px;
     }}
     .upload-hint {{
       color: var(--text-secondary);
@@ -530,38 +543,38 @@ def render_index_html() -> str:
       margin: 0;
     }}
     .fretboard-string {{
-      stroke: #667085;
+      stroke: var(--paper-line);
       stroke-width: 1;
     }}
     .fretboard-fret {{
-      stroke: #C9D2DD;
+      stroke: var(--paper-fret);
       stroke-width: 1;
     }}
     .fretboard-fret.is-octave {{
-      stroke: #98A2B3;
+      stroke: var(--paper-fret-strong);
       stroke-width: 1.5;
     }}
     .fretboard-nut {{
-      stroke: #15181D;
+      stroke: var(--paper-strong);
       stroke-width: 4;
     }}
     .fretboard-marker {{
-      fill: #C9D2DD;
+      fill: var(--paper-fret);
     }}
     .fretboard-marker.is-octave {{
-      fill: #98A2B3;
+      fill: var(--paper-fret-strong);
     }}
     .fretboard-dot {{
-      fill: #667085;
+      fill: var(--paper-line);
       opacity: 0.82;
-      stroke: #15181D;
+      stroke: var(--paper-strong);
       stroke-width: 1;
       transition: fill 120ms ease, opacity 120ms ease;
     }}
     .fretboard-dot.active {{
-      fill: var(--accent);
+      fill: var(--paper-accent);
       opacity: 1;
-      stroke: var(--accent);
+      stroke: var(--paper-accent);
     }}
     @media (min-width: 760px) {{
       .advanced-grid {{
@@ -579,10 +592,10 @@ def render_index_html() -> str:
     <section class="panel upload-card" aria-labelledby="upload-title">
       <h2 id="upload-title">Audio upload</h2>
       <div id="drop-zone" class="drop-zone">
-        <label for="audio-file">Choose audio file</label>
         <input id="audio-file" name="audio" type="file" accept="audio/*" required>
+        <label class="file-picker-label" for="audio-file">Choose audio file</label>
         <p class="upload-hint">or drag &amp; drop</p>
-        <p id="selected-filename" class="filename" aria-live="polite"></p>
+        <span id="selected-file-name" class="filename" aria-live="polite">No file selected</span>
         <p class="muted">Accepted input: short, clean, mostly single-note guitar audio.</p>
         <p class="muted">Audio is processed locally and never leaves your machine.</p>
       </div>
@@ -616,7 +629,7 @@ def render_index_html() -> str:
     </details>
   </form>
   <p id="message" class="status-line" aria-live="polite"></p>
-  <div class="toolbar" aria-label="TAB actions">
+  <div id="tab-actions" class="toolbar" aria-label="TAB actions" hidden>
     <button id="play-tab" class="button-outline" type="button" disabled>Play selected</button>
     <button id="stop-tab" class="button-secondary" type="button" disabled>Stop</button>
     <button id="copy-tab" class="button-secondary" type="button">Copy TAB</button>
@@ -628,7 +641,7 @@ def render_index_html() -> str:
       <svg id="fretboard-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fretboard positions for the selected candidate"></svg>
     </div>
   </section>
-  <pre id="tab-output" aria-live="polite"></pre>
+  <pre id="tab-output" aria-live="polite" hidden></pre>
   <section id="candidate-section" hidden>
     <h2>Candidate TABs</h2>
     <div id="candidate-list"></div>
@@ -637,10 +650,11 @@ def render_index_html() -> str:
     const form = document.getElementById("tab-form");
     const message = document.getElementById("message");
     const output = document.getElementById("tab-output");
+    const tabActions = document.getElementById("tab-actions");
     const generateButton = form.querySelector('button[type="submit"]');
     const dropZone = document.getElementById("drop-zone");
     const fileInput = document.getElementById("audio-file");
-    const selectedFilename = document.getElementById("selected-filename");
+    const selectedFilename = document.getElementById("selected-file-name");
     const playButton = document.getElementById("play-tab");
     const stopButton = document.getElementById("stop-tab");
     const copyButton = document.getElementById("copy-tab");
@@ -672,7 +686,7 @@ def render_index_html() -> str:
     const FRETBOARD_DOT_RADIUS = 6;
 
     function updateSelectedFilename() {{
-      selectedFilename.textContent = fileInput.files.length ? fileInput.files[0].name : "";
+      selectedFilename.textContent = fileInput.files.length ? fileInput.files[0].name : "No file selected";
     }}
 
     function midiToFrequency(pitchMidi) {{
@@ -894,6 +908,9 @@ def render_index_html() -> str:
       selectedTabText = tabText || "";
       selectedCandidateEvents = Array.isArray(events) ? events : [];
       output.textContent = selectedTabText;
+      const hasSelectedTab = Boolean(selectedTabText);
+      tabActions.hidden = !hasSelectedTab;
+      output.hidden = !hasSelectedTab;
       downloadButton.disabled = !selectedTabText;
       playButton.disabled = !selectedCandidateEvents.length;
       stopButton.disabled = true;

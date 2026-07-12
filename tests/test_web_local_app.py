@@ -477,11 +477,19 @@ def test_render_index_html_includes_drop_zone() -> None:
     html = render_index_html()
 
     assert 'id="drop-zone"' in html
+    assert 'id="audio-file" name="audio" type="file"' in html
+    assert "clip: rect(0 0 0 0)" in html
+    assert "clip-path: inset(50%)" in html
+    assert "position: absolute" in html
+    assert 'class="file-picker-label" for="audio-file"' in html
     assert "or drag &amp; drop" in html
-    assert 'id="selected-filename"' in html
+    assert 'id="selected-file-name"' in html
+    assert "No file selected" in html
+    assert 'document.getElementById("selected-file-name")' in html
     assert 'dropZone.addEventListener("dragover"' in html
     assert 'dropZone.addEventListener("drop"' in html
     assert "fileInput.files = event.dataTransfer.files" in html
+    assert 'fileInput.addEventListener("change", updateSelectedFilename)' in html
 
 
 def test_render_index_html_includes_local_privacy_line() -> None:
@@ -495,6 +503,7 @@ def test_render_index_html_includes_dark_mode_media_query() -> None:
 
     assert "@media (prefers-color-scheme: dark)" in html
     assert "--paper-surface: #F5F7FA" in html
+    assert "--paper-accent: #0F9F92" in html
 
 
 def test_playback_uses_selected_candidate_events() -> None:
@@ -581,6 +590,16 @@ def test_render_index_html_fretboard_rebuilds_on_candidate_selection() -> None:
 
     assert "renderFretboard(selectedCandidateEvents)" in html
     assert "function setSelectedCandidate(tabText, events)" in html
+
+
+def test_render_index_html_hides_results_until_tab_selection() -> None:
+    html = render_index_html()
+
+    assert 'id="tab-actions" class="toolbar" aria-label="TAB actions" hidden' in html
+    assert 'id="tab-output" aria-live="polite" hidden' in html
+    assert "const hasSelectedTab = Boolean(selectedTabText)" in html
+    assert "tabActions.hidden = !hasSelectedTab" in html
+    assert "output.hidden = !hasSelectedTab" in html
 
 
 def test_render_index_html_fretboard_highlight_reuses_playback_scheduling() -> None:
