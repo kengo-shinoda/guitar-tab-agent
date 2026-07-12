@@ -407,6 +407,7 @@ def test_render_index_html_includes_controls_and_limitation() -> None:
     assert 'type="file"' in html
     assert "Copy TAB" in html
     assert "min_confidence" in html
+    assert 'id="min-confidence" name="min_confidence" type="number" min="0" max="1" step="0.01" value="0.55"' in html
     assert "min_duration" in html
     assert "min_pitch" in html
     assert "max_pitch" in html
@@ -507,6 +508,12 @@ def test_render_index_html_includes_fretboard_container() -> None:
     assert 'id="fretboard-section"' in html
     assert 'id="fretboard-svg"' in html
     assert "<svg" in html
+
+
+def test_render_index_html_places_fretboard_before_tab_output() -> None:
+    html = render_index_html()
+
+    assert html.index('id="fretboard-section"') < html.index('id="tab-output"')
 
 
 def test_render_index_html_includes_fretboard_js_function_names() -> None:

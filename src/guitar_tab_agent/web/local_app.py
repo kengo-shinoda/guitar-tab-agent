@@ -250,7 +250,7 @@ def render_index_html() -> str:
       <input id="audio-file" name="audio" type="file" accept="audio/*" required>
     </label>
     <label>Minimum confidence
-      <input id="min-confidence" name="min_confidence" type="number" min="0" max="1" step="0.01" placeholder="optional">
+      <input id="min-confidence" name="min_confidence" type="number" min="0" max="1" step="0.01" value="0.55">
     </label>
     <label>Minimum duration, seconds
       <input id="min-duration" name="min_duration" type="number" min="0" step="0.01" placeholder="optional">
@@ -275,14 +275,14 @@ def render_index_html() -> str:
     <button id="download-tab" type="button" disabled>Download TAB</button>
   </form>
   <p id="message" class="error"></p>
+  <section id="fretboard-section" hidden>
+    <h2>Fretboard</h2>
+    <svg id="fretboard-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fretboard positions for the selected candidate"></svg>
+  </section>
   <pre id="tab-output" aria-live="polite"></pre>
   <section id="candidate-section" hidden>
     <h2>Candidate TABs</h2>
     <div id="candidate-list"></div>
-  </section>
-  <section id="fretboard-section" hidden>
-    <h2>Fretboard</h2>
-    <svg id="fretboard-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fretboard positions for the selected candidate"></svg>
   </section>
   <script>
     const form = document.getElementById("tab-form");
