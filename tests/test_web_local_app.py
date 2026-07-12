@@ -499,3 +499,56 @@ def test_copy_and_download_use_selected_tab_text() -> None:
     assert "let selectedTabText" in html
     assert "await navigator.clipboard.writeText(selectedTabText)" in html
     assert "new Blob([selectedTabText]" in html
+
+
+def test_render_index_html_includes_fretboard_container() -> None:
+    html = render_index_html()
+
+    assert 'id="fretboard-section"' in html
+    assert 'id="fretboard-svg"' in html
+    assert "<svg" in html
+
+
+def test_render_index_html_includes_fretboard_js_function_names() -> None:
+    html = render_index_html()
+
+    assert "function buildFretboard(maxFret)" in html
+    assert "function renderFretboardDots(events)" in html
+    assert "function scheduleFretboardHighlights(events, context, baseStart, scheduleStart)" in html
+    assert "function renderFretboard(events)" in html
+    assert "function clearFretboardHighlights()" in html
+    assert "function fretDotId(stringNumber, fret)" in html
+
+
+def test_render_index_html_fretboard_dot_lookup_id_uses_string_and_fret() -> None:
+    html = render_index_html()
+
+    assert "`fret-dot-${stringNumber}-${fret}`" in html
+
+
+def test_render_index_html_fretboard_fret_range_defaults_and_extends() -> None:
+    html = render_index_html()
+
+    assert "FRETBOARD_DEFAULT_MAX_FRET = 15" in html
+    assert "FRETBOARD_ABSOLUTE_MAX_FRET = 24" in html
+    assert "FRETBOARD_SINGLE_MARKER_FRETS = [3, 5, 7, 9, 15, 17, 21]" in html
+    assert "FRETBOARD_DOUBLE_MARKER_FRETS = [12, 24]" in html
+
+
+def test_render_index_html_fretboard_rebuilds_on_candidate_selection() -> None:
+    html = render_index_html()
+
+    assert "renderFretboard(selectedCandidateEvents)" in html
+    assert "function setSelectedCandidate(tabText, events)" in html
+
+
+def test_render_index_html_fretboard_highlight_reuses_playback_scheduling() -> None:
+    html = render_index_html()
+
+    assert (
+        "scheduleFretboardHighlights(selectedCandidateEvents, audioContext, baseStart, scheduleStart)"
+        in html
+    )
+    assert "playbackTimers.push(highlightOnTimer, highlightOffTimer)" in html
+    assert "clearFretboardHighlights()" in html
+    assert 'querySelectorAll(".fretboard-dot.active")' in html
