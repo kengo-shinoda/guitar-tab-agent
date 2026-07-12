@@ -207,79 +207,441 @@ def render_index_html() -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>guitar-tab-agent local web UI</title>
   <style>
-    body {{
-      color: #1f2933;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      line-height: 1.5;
-      margin: 2rem auto;
-      max-width: min(100rem, calc(100vw - 2rem));
-      padding: 0 1rem;
+    :root {{
+      --app-bg: #F5F7FA;
+      --main-surface: #FFFFFF;
+      --sub-surface: #EEF2F6;
+      --floating-surface: #FFFFFF;
+      --text: #15181D;
+      --text-secondary: #667085;
+      --border: #D9E0E8;
+      --primary: #2563EB;
+      --primary-hover: #1D4ED8;
+      --accent: #0F9F92;
+      --error: #DC2626;
+      --success: #15803D;
+      --paper-surface: #FFFFFF;
+      --paper-text: #15181D;
+      --paper-line: #667085;
+      --paper-fret: #C9D2DD;
+      --paper-fret-strong: #98A2B3;
+      --paper-strong: #15181D;
+      --paper-accent: #0F9F92;
+      --shadow-card: 0 1px 2px rgb(16 24 40 / 0.05);
+      color-scheme: light dark;
     }}
-    label {{ display: block; font-weight: 600; margin-top: 1rem; }}
-    input {{ box-sizing: border-box; margin-top: 0.25rem; max-width: 24rem; width: 100%; }}
-    button {{ margin-right: 0.5rem; margin-top: 1rem; }}
-    pre {{
-      background: #f6f8fa;
-      border: 1px solid #d0d7de;
+    @media (prefers-color-scheme: dark) {{
+      :root {{
+        --app-bg: #0E1116;
+        --main-surface: #171B22;
+        --sub-surface: #202630;
+        --floating-surface: #202630;
+        --text: #F4F6F8;
+        --text-secondary: #9AA5B3;
+        --border: #303946;
+        --primary: #60A5FA;
+        --primary-hover: #93C5FD;
+        --accent: #2DD4BF;
+        --error: #F87171;
+        --success: #4ADE80;
+        --paper-surface: #F5F7FA;
+        --paper-text: #15181D;
+      }}
+    }}
+    [hidden] {{
+      display: none !important;
+    }}
+    * {{
       box-sizing: border-box;
+    }}
+    body {{
+      background: var(--app-bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", "Helvetica Neue", Arial,
+        sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      margin: 0 auto;
+      max-width: min(100rem, calc(100vw - 2rem));
+      padding: 28px 24px 40px;
+    }}
+    h1 {{
+      font-size: clamp(20px, 3vw, 24px);
+      font-weight: 650;
+      letter-spacing: 0;
+      line-height: 1.2;
+      margin: 0;
+    }}
+    h2 {{
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0;
+      line-height: 1.3;
+      margin: 0 0 12px;
+    }}
+    label {{
+      color: var(--text);
+      display: block;
+      font-weight: 600;
+    }}
+    input {{
+      background: var(--main-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font: inherit;
+      margin-top: 6px;
+      max-width: 24rem;
+      min-height: 40px;
+      padding: 8px 10px;
+      width: 100%;
+    }}
+    input[type="checkbox"] {{
+      accent-color: var(--primary);
+      min-height: 0;
+      width: auto;
+    }}
+    #audio-file {{
+      border: 0;
+      clip: rect(0 0 0 0);
+      clip-path: inset(50%);
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      padding: 0;
+      position: absolute;
+      white-space: nowrap;
+      width: 1px;
+    }}
+    input:focus-visible,
+    button:focus-visible,
+    summary:focus-visible {{
+      outline: 3px solid color-mix(in srgb, var(--primary) 35%, transparent);
+      outline-offset: 2px;
+    }}
+    button {{
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 600;
+      min-height: 40px;
+      padding: 8px 14px;
+    }}
+    button:disabled {{
+      cursor: not-allowed;
+      opacity: 0.55;
+    }}
+    .button-primary {{
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }}
+    .button-primary:hover:not(:disabled),
+    .file-picker-label:hover {{
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }}
+    .button-outline {{
+      background: transparent;
+      border-color: var(--primary);
+      color: var(--primary);
+    }}
+    .button-secondary {{
+      background: var(--main-surface);
+      color: var(--text);
+    }}
+    .page-header {{
+      margin-bottom: 24px;
+    }}
+    .muted {{
+      color: var(--text-secondary);
+      font-size: 12px;
+      margin: 6px 0 0;
+    }}
+    .panel {{
+      background: var(--main-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-card);
+      margin-top: 24px;
+      padding: 20px;
+    }}
+    .upload-card {{
+      margin-top: 0;
+    }}
+    .drop-zone {{
+      align-items: center;
+      background: var(--sub-surface);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      display: grid;
+      gap: 10px;
+      justify-items: center;
+      padding: 28px 20px;
+      text-align: center;
+      transition: border-color 120ms ease, background-color 120ms ease;
+    }}
+    .drop-zone.is-dragover {{
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 8%, var(--sub-surface));
+    }}
+    .file-picker-label {{
+      background: var(--primary);
+      border: 1px solid var(--primary);
+      border-radius: 8px;
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      font-weight: 600;
+      justify-content: center;
+      min-height: 40px;
+      padding: 8px 14px;
+    }}
+    #audio-file:focus-visible + .file-picker-label {{
+      outline: 3px solid color-mix(in srgb, var(--primary) 35%, transparent);
+      outline-offset: 2px;
+    }}
+    .upload-hint {{
+      color: var(--text-secondary);
+      font-size: 14px;
+      margin: 0;
+    }}
+    .filename {{
+      color: var(--text);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      margin: 0;
+      min-height: 18px;
+    }}
+    .form-actions {{
+      margin-top: 16px;
+    }}
+    details.panel {{
+      padding: 0;
+    }}
+    details > summary {{
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 600;
+      list-style-position: inside;
+      padding: 16px 20px;
+    }}
+    .advanced-grid {{
+      border-top: 1px solid var(--border);
+      display: grid;
+      gap: 16px;
+      padding: 20px;
+    }}
+    .checkbox-label {{
+      align-items: center;
+      display: flex;
+      gap: 10px;
+      margin-top: 22px;
+    }}
+    .checkbox-label input {{
+      margin: 0;
+    }}
+    .status-line {{
+      color: var(--text-secondary);
+      font-size: 14px;
+      margin: 16px 0 0;
+      min-height: 21px;
+    }}
+    .error {{
+      color: var(--error);
+      font-weight: 600;
+    }}
+    .success {{
+      color: var(--success);
+      font-weight: 600;
+    }}
+    .toolbar {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 24px;
+    }}
+    #fretboard-section {{
+      margin-top: 24px;
+    }}
+    .fretboard-frame {{
+      background: var(--paper-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+      padding: 14px;
+    }}
+    #fretboard-svg {{
+      background: var(--paper-surface);
+      color: var(--paper-text);
+      display: block;
+      max-width: 100%;
+    }}
+    pre {{
+      background: var(--paper-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--paper-text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+        "Liberation Mono", monospace;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.55;
       max-width: 100%;
       overflow-x: auto;
       padding: 1rem;
       width: 240ch;
       white-space: pre;
     }}
-    .error {{ color: #b42318; font-weight: 600; }}
-    .muted {{ color: #52616b; }}
-    #candidate-list {{ margin-top: 1rem; }}
-    .candidate-option {{ display: block; margin: 0.5rem 0; }}
-    #fretboard-section {{ margin-top: 1.5rem; }}
-    #fretboard-svg {{ background: #ffffff; border: 1px solid #d0d7de; max-width: 100%; }}
-    .fretboard-string {{ stroke: #52616b; stroke-width: 1; }}
-    .fretboard-fret {{ stroke: #d0d7de; stroke-width: 1; }}
-    .fretboard-nut {{ stroke: #1f2933; stroke-width: 3; }}
-    .fretboard-marker {{ fill: #d0d7de; }}
-    .fretboard-dot {{ fill: #52616b; stroke: #1f2933; stroke-width: 1; }}
-    .fretboard-dot.active {{ fill: #b42318; stroke: #b42318; }}
+    #tab-output {{
+      margin-top: 24px;
+    }}
+    #candidate-section {{
+      margin-top: 24px;
+    }}
+    #candidate-list {{
+      display: grid;
+      gap: 12px;
+    }}
+    .candidate-option {{
+      background: var(--main-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      display: grid;
+      gap: 10px;
+      padding: 16px;
+    }}
+    .candidate-option:has(input:checked) {{
+      border-color: var(--primary);
+    }}
+    .candidate-radio {{
+      height: 1px;
+      opacity: 0;
+      position: absolute;
+      width: 1px;
+    }}
+    .candidate-title {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+    }}
+    .candidate-rank {{
+      font-weight: 600;
+    }}
+    .candidate-score {{
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }}
+    .candidate-option pre {{
+      border-radius: 8px;
+      margin: 0;
+    }}
+    .fretboard-string {{
+      stroke: var(--paper-line);
+      stroke-width: 1;
+    }}
+    .fretboard-fret {{
+      stroke: var(--paper-fret);
+      stroke-width: 1;
+    }}
+    .fretboard-fret.is-octave {{
+      stroke: var(--paper-fret-strong);
+      stroke-width: 1.5;
+    }}
+    .fretboard-nut {{
+      stroke: var(--paper-strong);
+      stroke-width: 4;
+    }}
+    .fretboard-marker {{
+      fill: var(--paper-fret);
+    }}
+    .fretboard-marker.is-octave {{
+      fill: var(--paper-fret-strong);
+    }}
+    .fretboard-dot {{
+      fill: var(--paper-line);
+      opacity: 0.82;
+      stroke: var(--paper-strong);
+      stroke-width: 1;
+      transition: fill 120ms ease, opacity 120ms ease;
+    }}
+    .fretboard-dot.active {{
+      fill: var(--paper-accent);
+      opacity: 1;
+      stroke: var(--paper-accent);
+    }}
+    @media (min-width: 760px) {{
+      .advanced-grid {{
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }}
+    }}
   </style>
 </head>
 <body>
-  <h1>guitar-tab-agent</h1>
-  <p class="muted">{escaped_limitation}</p>
+  <header class="page-header">
+    <h1>guitar-tab-agent</h1>
+    <p class="muted">{escaped_limitation}</p>
+  </header>
   <form id="tab-form">
-    <label>Audio file
-      <input id="audio-file" name="audio" type="file" accept="audio/*" required>
-    </label>
-    <label>Minimum confidence
-      <input id="min-confidence" name="min_confidence" type="number" min="0" max="1" step="0.01" value="0.55">
-    </label>
-    <label>Minimum duration, seconds
-      <input id="min-duration" name="min_duration" type="number" min="0" step="0.01" placeholder="optional">
-    </label>
-    <label>Minimum MIDI pitch
-      <input id="min-pitch" name="min_pitch" type="number" min="0" max="127" step="1" placeholder="40">
-    </label>
-    <label>Maximum MIDI pitch
-      <input id="max-pitch" name="max_pitch" type="number" min="0" max="127" step="1" placeholder="88">
-    </label>
-    <label>Optional first-note position hint
-      <input id="first-position" name="first_position" type="text" placeholder="5s-0f">
-    </label>
-    <label>
-      <input id="single-note" name="single_note" type="checkbox" value="1">
-      Single-note mode
-    </label>
-    <button type="submit">Generate</button>
-    <button id="play-tab" type="button" disabled>Play selected</button>
-    <button id="stop-tab" type="button" disabled>Stop</button>
-    <button id="copy-tab" type="button">Copy TAB</button>
-    <button id="download-tab" type="button" disabled>Download TAB</button>
+    <section class="panel upload-card" aria-labelledby="upload-title">
+      <h2 id="upload-title">Audio upload</h2>
+      <div id="drop-zone" class="drop-zone">
+        <input id="audio-file" name="audio" type="file" accept="audio/*" required>
+        <label class="file-picker-label" for="audio-file">Choose audio file</label>
+        <p class="upload-hint">or drag &amp; drop</p>
+        <span id="selected-file-name" class="filename" aria-live="polite">No file selected</span>
+        <p class="muted">Accepted input: short, clean, mostly single-note guitar audio.</p>
+        <p class="muted">Audio is processed locally and never leaves your machine.</p>
+      </div>
+      <div class="form-actions">
+        <button class="button-primary" type="submit">Generate</button>
+      </div>
+    </section>
+    <details id="advanced-settings" class="panel">
+      <summary>Advanced settings</summary>
+      <div class="advanced-grid">
+        <label>Minimum confidence
+          <input id="min-confidence" name="min_confidence" type="number" min="0" max="1" step="0.01" value="0.55">
+        </label>
+        <label>Minimum duration, seconds
+          <input id="min-duration" name="min_duration" type="number" min="0" step="0.01" placeholder="optional">
+        </label>
+        <label>Minimum MIDI pitch
+          <input id="min-pitch" name="min_pitch" type="number" min="0" max="127" step="1" placeholder="40">
+        </label>
+        <label>Maximum MIDI pitch
+          <input id="max-pitch" name="max_pitch" type="number" min="0" max="127" step="1" placeholder="88">
+        </label>
+        <label>Optional first-note position hint
+          <input id="first-position" name="first_position" type="text" placeholder="5s-0f">
+        </label>
+        <label class="checkbox-label">
+          <input id="single-note" name="single_note" type="checkbox" value="1">
+          Single-note mode
+        </label>
+      </div>
+    </details>
   </form>
-  <p id="message" class="error"></p>
+  <p id="message" class="status-line" aria-live="polite"></p>
+  <div id="tab-actions" class="toolbar" aria-label="TAB actions" hidden>
+    <button id="play-tab" class="button-outline" type="button" disabled>Play selected</button>
+    <button id="stop-tab" class="button-secondary" type="button" disabled>Stop</button>
+    <button id="copy-tab" class="button-secondary" type="button">Copy TAB</button>
+    <button id="download-tab" class="button-secondary" type="button" disabled>Download TAB</button>
+  </div>
   <section id="fretboard-section" hidden>
     <h2>Fretboard</h2>
-    <svg id="fretboard-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fretboard positions for the selected candidate"></svg>
+    <div class="fretboard-frame">
+      <svg id="fretboard-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fretboard positions for the selected candidate"></svg>
+    </div>
   </section>
-  <pre id="tab-output" aria-live="polite"></pre>
+  <pre id="tab-output" aria-live="polite" hidden></pre>
   <section id="candidate-section" hidden>
     <h2>Candidate TABs</h2>
     <div id="candidate-list"></div>
@@ -288,6 +650,11 @@ def render_index_html() -> str:
     const form = document.getElementById("tab-form");
     const message = document.getElementById("message");
     const output = document.getElementById("tab-output");
+    const tabActions = document.getElementById("tab-actions");
+    const generateButton = form.querySelector('button[type="submit"]');
+    const dropZone = document.getElementById("drop-zone");
+    const fileInput = document.getElementById("audio-file");
+    const selectedFilename = document.getElementById("selected-file-name");
     const playButton = document.getElementById("play-tab");
     const stopButton = document.getElementById("stop-tab");
     const copyButton = document.getElementById("copy-tab");
@@ -317,6 +684,10 @@ def render_index_html() -> str:
     const FRETBOARD_BOTTOM_MARGIN = 16;
     const FRETBOARD_STRING_SPACING = 20;
     const FRETBOARD_DOT_RADIUS = 6;
+
+    function updateSelectedFilename() {{
+      selectedFilename.textContent = fileInput.files.length ? fileInput.files[0].name : "No file selected";
+    }}
 
     function midiToFrequency(pitchMidi) {{
       return 440 * 2 ** ((pitchMidi - 69) / 12);
@@ -391,7 +762,7 @@ def render_index_html() -> str:
       for (let fret = 1; fret <= maxFret; fret += 1) {{
         const x = fretboardFretLineX(fret);
         fretboardSvg.appendChild(createSvgElement("line", {{
-          class: "fretboard-fret",
+          class: fret === 12 ? "fretboard-fret is-octave" : "fretboard-fret",
           x1: x,
           y1: fretboardStringY(1),
           x2: x,
@@ -425,16 +796,16 @@ def render_index_html() -> str:
         }}
         const cx = fretboardDotX(fret);
         fretboardSvg.appendChild(createSvgElement("circle", {{
-          class: "fretboard-marker",
+          class: "fretboard-marker is-octave",
           cx: cx - 4,
           cy: markerY,
-          r: 2.5,
+          r: 3,
         }}));
         fretboardSvg.appendChild(createSvgElement("circle", {{
-          class: "fretboard-marker",
+          class: "fretboard-marker is-octave",
           cx: cx + 4,
           cy: markerY,
-          r: 2.5,
+          r: 3,
         }}));
       }}
     }}
@@ -537,6 +908,9 @@ def render_index_html() -> str:
       selectedTabText = tabText || "";
       selectedCandidateEvents = Array.isArray(events) ? events : [];
       output.textContent = selectedTabText;
+      const hasSelectedTab = Boolean(selectedTabText);
+      tabActions.hidden = !hasSelectedTab;
+      output.hidden = !hasSelectedTab;
       downloadButton.disabled = !selectedTabText;
       playButton.disabled = !selectedCandidateEvents.length;
       stopButton.disabled = true;
@@ -552,17 +926,28 @@ def render_index_html() -> str:
 
         const input = document.createElement("input");
         input.type = "radio";
+        input.className = "candidate-radio";
         input.name = "tab-candidate";
         input.value = String(candidate.rank);
         input.checked = candidate.rank === 1;
         input.addEventListener("change", () => setSelectedCandidate(candidate.tab, candidate.events));
 
         const title = document.createElement("span");
-        title.textContent = ` Candidate ${{candidate.rank}} score=${{Number(candidate.score).toFixed(3)}}`;
+        title.className = "candidate-title";
+
+        const rank = document.createElement("span");
+        rank.className = "candidate-rank";
+        rank.textContent = `Candidate ${{candidate.rank}}`;
+
+        const score = document.createElement("span");
+        score.className = "candidate-score";
+        score.textContent = `score ${{Number(candidate.score).toFixed(3)}}`;
 
         const preview = document.createElement("pre");
         preview.textContent = candidate.tab;
 
+        title.appendChild(rank);
+        title.appendChild(score);
         label.appendChild(input);
         label.appendChild(title);
         label.appendChild(preview);
@@ -570,15 +955,36 @@ def render_index_html() -> str:
       }}
     }}
 
+    fileInput.addEventListener("change", updateSelectedFilename);
+
+    dropZone.addEventListener("dragover", (event) => {{
+      event.preventDefault();
+      dropZone.classList.add("is-dragover");
+    }});
+
+    dropZone.addEventListener("dragleave", () => {{
+      dropZone.classList.remove("is-dragover");
+    }});
+
+    dropZone.addEventListener("drop", (event) => {{
+      event.preventDefault();
+      dropZone.classList.remove("is-dragover");
+      if (event.dataTransfer.files.length) {{
+        fileInput.files = event.dataTransfer.files;
+        updateSelectedFilename();
+      }}
+    }});
+
     form.addEventListener("submit", async (event) => {{
       event.preventDefault();
       message.textContent = "";
+      message.classList.remove("error", "success");
       setSelectedCandidate("", []);
       renderCandidates([]);
 
-      const fileInput = document.getElementById("audio-file");
       const file = fileInput.files[0];
       if (!file) {{
+        message.classList.add("error");
         message.textContent = "Choose an audio file first.";
         return;
       }}
@@ -595,24 +1001,33 @@ def render_index_html() -> str:
         params.set(singleNoteInput.name, singleNoteInput.value);
       }}
 
-      message.textContent = "Generating...";
-      const response = await fetch(`/generate?${{params.toString()}}`, {{
-        method: "POST",
-        headers: {{
-          "Content-Type": file.type || "application/octet-stream",
-          "X-Filename": file.name,
-        }},
-        body: file,
-      }});
-      const payload = await response.json();
-      if (!response.ok) {{
-        message.textContent = payload.error || "Failed to generate TAB.";
-        return;
+      message.textContent = "Analyzing audio...";
+      generateButton.disabled = true;
+      try {{
+        const response = await fetch(`/generate?${{params.toString()}}`, {{
+          method: "POST",
+          headers: {{
+            "Content-Type": file.type || "application/octet-stream",
+            "X-Filename": file.name,
+          }},
+          body: file,
+        }});
+        const payload = await response.json();
+        if (!response.ok) {{
+          message.classList.add("error");
+          message.textContent = payload.error || "Failed to generate TAB.";
+          return;
+        }}
+        message.textContent = "";
+        const candidates = Array.isArray(payload.candidates) ? payload.candidates : [];
+        renderCandidates(candidates);
+        setSelectedCandidate(payload.tab, candidates[0] ? candidates[0].events : []);
+      }} catch (error) {{
+        message.classList.add("error");
+        message.textContent = "Failed to generate TAB.";
+      }} finally {{
+        generateButton.disabled = false;
       }}
-      message.textContent = "";
-      const candidates = Array.isArray(payload.candidates) ? payload.candidates : [];
-      renderCandidates(candidates);
-      setSelectedCandidate(payload.tab, candidates[0] ? candidates[0].events : []);
     }});
 
     playButton.addEventListener("click", async () => {{
