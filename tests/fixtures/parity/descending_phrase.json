@@ -1,0 +1,317 @@
+{
+  "decode_params": {
+    "first_position": null,
+    "top_k": 3
+  },
+  "expected_single_best": {
+    "ascii_tab": "e|0-----------------\nB|---3--------------\nG|------4--2--0-----\nD|---------------2--\nA|------------------\nE|------------------",
+    "events": [
+      {
+        "confidence": 0.96,
+        "end": 0.25,
+        "fret": 0,
+        "pitch_midi": 64,
+        "start": 0.0,
+        "string": 1
+      },
+      {
+        "confidence": 0.22727272727272727,
+        "end": 0.5,
+        "fret": 3,
+        "pitch_midi": 62,
+        "start": 0.25,
+        "string": 2
+      },
+      {
+        "confidence": 0.4081632653061224,
+        "end": 0.75,
+        "fret": 4,
+        "pitch_midi": 59,
+        "start": 0.5,
+        "string": 3
+      },
+      {
+        "confidence": 0.3225806451612903,
+        "end": 1.0,
+        "fret": 2,
+        "pitch_midi": 57,
+        "start": 0.75,
+        "string": 3
+      },
+      {
+        "confidence": 0.16666666666666666,
+        "end": 1.25,
+        "fret": 0,
+        "pitch_midi": 55,
+        "start": 1.0,
+        "string": 3
+      },
+      {
+        "confidence": 0.29850746268656714,
+        "end": 1.5,
+        "fret": 2,
+        "pitch_midi": 52,
+        "start": 1.25,
+        "string": 4
+      }
+    ]
+  },
+  "expected_top_k": [
+    {
+      "ascii_tab": "e|0-----------------\nB|---3--------------\nG|------4--2--0-----\nD|---------------2--\nA|------------------\nE|------------------",
+      "events": [
+        {
+          "confidence": 0.96,
+          "end": 0.25,
+          "fret": 0,
+          "pitch_midi": 64,
+          "start": 0.0,
+          "string": 1
+        },
+        {
+          "confidence": 0.22727272727272727,
+          "end": 0.5,
+          "fret": 3,
+          "pitch_midi": 62,
+          "start": 0.25,
+          "string": 2
+        },
+        {
+          "confidence": 0.4081632653061224,
+          "end": 0.75,
+          "fret": 4,
+          "pitch_midi": 59,
+          "start": 0.5,
+          "string": 3
+        },
+        {
+          "confidence": 0.3225806451612903,
+          "end": 1.0,
+          "fret": 2,
+          "pitch_midi": 57,
+          "start": 0.75,
+          "string": 3
+        },
+        {
+          "confidence": 0.16666666666666666,
+          "end": 1.25,
+          "fret": 0,
+          "pitch_midi": 55,
+          "start": 1.0,
+          "string": 3
+        },
+        {
+          "confidence": 0.29850746268656714,
+          "end": 1.5,
+          "fret": 2,
+          "pitch_midi": 52,
+          "start": 1.25,
+          "string": 4
+        }
+      ],
+      "rank": 1,
+      "total_score": 14.299999999999999
+    },
+    {
+      "ascii_tab": "e|0-----------------\nB|---3--------------\nG|------4--2--------\nD|------------5-----\nA|---------------7--\nE|------------------",
+      "events": [
+        {
+          "confidence": 0.96,
+          "end": 0.25,
+          "fret": 0,
+          "pitch_midi": 64,
+          "start": 0.0,
+          "string": 1
+        },
+        {
+          "confidence": 0.22727272727272727,
+          "end": 0.5,
+          "fret": 3,
+          "pitch_midi": 62,
+          "start": 0.25,
+          "string": 2
+        },
+        {
+          "confidence": 0.4081632653061224,
+          "end": 0.75,
+          "fret": 4,
+          "pitch_midi": 59,
+          "start": 0.5,
+          "string": 3
+        },
+        {
+          "confidence": 0.3225806451612903,
+          "end": 1.0,
+          "fret": 2,
+          "pitch_midi": 57,
+          "start": 0.75,
+          "string": 3
+        },
+        {
+          "confidence": 0.15384615384615385,
+          "end": 1.25,
+          "fret": 5,
+          "pitch_midi": 55,
+          "start": 1.0,
+          "string": 4
+        },
+        {
+          "confidence": 0.2777777777777778,
+          "end": 1.5,
+          "fret": 7,
+          "pitch_midi": 52,
+          "start": 1.25,
+          "string": 5
+        }
+      ],
+      "rank": 2,
+      "total_score": 15.049999999999999
+    },
+    {
+      "ascii_tab": "e|0-----------------\nB|---3--------------\nG|------4-----------\nD|---------7--5-----\nA|---------------7--\nE|------------------",
+      "events": [
+        {
+          "confidence": 0.96,
+          "end": 0.25,
+          "fret": 0,
+          "pitch_midi": 64,
+          "start": 0.0,
+          "string": 1
+        },
+        {
+          "confidence": 0.22727272727272727,
+          "end": 0.5,
+          "fret": 3,
+          "pitch_midi": 62,
+          "start": 0.25,
+          "string": 2
+        },
+        {
+          "confidence": 0.4081632653061224,
+          "end": 0.75,
+          "fret": 4,
+          "pitch_midi": 59,
+          "start": 0.5,
+          "string": 3
+        },
+        {
+          "confidence": 0.15151515151515152,
+          "end": 1.0,
+          "fret": 7,
+          "pitch_midi": 57,
+          "start": 0.75,
+          "string": 4
+        },
+        {
+          "confidence": 0.3076923076923077,
+          "end": 1.25,
+          "fret": 5,
+          "pitch_midi": 55,
+          "start": 1.0,
+          "string": 4
+        },
+        {
+          "confidence": 0.2777777777777778,
+          "end": 1.5,
+          "fret": 7,
+          "pitch_midi": 52,
+          "start": 1.25,
+          "string": 5
+        }
+      ],
+      "rank": 3,
+      "total_score": 15.299999999999999
+    }
+  ],
+  "fixture_type": "decode",
+  "input_notes": [
+    {
+      "confidence": 0.96,
+      "end": 0.25,
+      "pitch_midi": 64,
+      "source": "descending",
+      "start": 0.0
+    },
+    {
+      "confidence": 0.96,
+      "end": 0.5,
+      "pitch_midi": 62,
+      "source": "descending",
+      "start": 0.25
+    },
+    {
+      "confidence": 0.96,
+      "end": 0.75,
+      "pitch_midi": 59,
+      "source": "descending",
+      "start": 0.5
+    },
+    {
+      "confidence": 0.96,
+      "end": 1.0,
+      "pitch_midi": 57,
+      "source": "descending",
+      "start": 0.75
+    },
+    {
+      "confidence": 0.96,
+      "end": 1.25,
+      "pitch_midi": 55,
+      "source": "descending",
+      "start": 1.0
+    },
+    {
+      "confidence": 0.96,
+      "end": 1.5,
+      "pitch_midi": 52,
+      "source": "descending",
+      "start": 1.25
+    }
+  ],
+  "name": "descending_phrase",
+  "processed_notes": [
+    {
+      "confidence": 0.96,
+      "end": 0.25,
+      "pitch_midi": 64,
+      "source": "descending",
+      "start": 0.0
+    },
+    {
+      "confidence": 0.96,
+      "end": 0.5,
+      "pitch_midi": 62,
+      "source": "descending",
+      "start": 0.25
+    },
+    {
+      "confidence": 0.96,
+      "end": 0.75,
+      "pitch_midi": 59,
+      "source": "descending",
+      "start": 0.5
+    },
+    {
+      "confidence": 0.96,
+      "end": 1.0,
+      "pitch_midi": 57,
+      "source": "descending",
+      "start": 0.75
+    },
+    {
+      "confidence": 0.96,
+      "end": 1.25,
+      "pitch_midi": 55,
+      "source": "descending",
+      "start": 1.0
+    },
+    {
+      "confidence": 0.96,
+      "end": 1.5,
+      "pitch_midi": 52,
+      "source": "descending",
+      "start": 1.25
+    }
+  ],
+  "single_note_grouping": null
+}

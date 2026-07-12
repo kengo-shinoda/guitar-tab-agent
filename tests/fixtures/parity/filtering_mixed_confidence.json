@@ -1,0 +1,70 @@
+{
+  "expected_filtered_notes": [
+    {
+      "confidence": 0.55,
+      "end": 1.25,
+      "pitch_midi": 52,
+      "source": "keep-boundary",
+      "start": 1.0
+    },
+    {
+      "confidence": 0.88,
+      "end": 1.5,
+      "pitch_midi": 64,
+      "source": "keep-high",
+      "start": 1.25
+    }
+  ],
+  "filter_params": {
+    "max_pitch": 88,
+    "min_confidence": 0.55,
+    "min_duration": 0.1,
+    "min_pitch": 40
+  },
+  "fixture_type": "filtering",
+  "input_notes": [
+    {
+      "confidence": 0.54,
+      "end": 0.25,
+      "pitch_midi": 40,
+      "source": "low-confidence",
+      "start": 0.0
+    },
+    {
+      "confidence": 0.9,
+      "end": 0.28,
+      "pitch_midi": 45,
+      "source": "too-short",
+      "start": 0.25
+    },
+    {
+      "confidence": 0.95,
+      "end": 0.75,
+      "pitch_midi": 39,
+      "source": "too-low",
+      "start": 0.5
+    },
+    {
+      "confidence": 0.95,
+      "end": 1.0,
+      "pitch_midi": 89,
+      "source": "too-high",
+      "start": 0.75
+    },
+    {
+      "confidence": 0.55,
+      "end": 1.25,
+      "pitch_midi": 52,
+      "source": "keep-boundary",
+      "start": 1.0
+    },
+    {
+      "confidence": 0.88,
+      "end": 1.5,
+      "pitch_midi": 64,
+      "source": "keep-high",
+      "start": 1.25
+    }
+  ],
+  "name": "filtering_mixed_confidence"
+}
