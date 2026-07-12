@@ -232,6 +232,14 @@ def render_index_html() -> str:
     .muted {{ color: #52616b; }}
     #candidate-list {{ margin-top: 1rem; }}
     .candidate-option {{ display: block; margin: 0.5rem 0; }}
+    #fretboard-section {{ margin-top: 1.5rem; }}
+    #fretboard-svg {{ background: #ffffff; border: 1px solid #d0d7de; max-width: 100%; }}
+    .fretboard-string {{ stroke: #52616b; stroke-width: 1; }}
+    .fretboard-fret {{ stroke: #d0d7de; stroke-width: 1; }}
+    .fretboard-nut {{ stroke: #1f2933; stroke-width: 3; }}
+    .fretboard-marker {{ fill: #d0d7de; }}
+    .fretboard-dot {{ fill: #52616b; stroke: #1f2933; stroke-width: 1; }}
+    .fretboard-dot.active {{ fill: #b42318; stroke: #b42318; }}
   </style>
 </head>
 <body>
@@ -272,6 +280,10 @@ def render_index_html() -> str:
     <h2>Candidate TABs</h2>
     <div id="candidate-list"></div>
   </section>
+  <section id="fretboard-section" hidden>
+    <h2>Fretboard</h2>
+    <svg id="fretboard-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fretboard positions for the selected candidate"></svg>
+  </section>
   <script>
     const form = document.getElementById("tab-form");
     const message = document.getElementById("message");
@@ -282,6 +294,8 @@ def render_index_html() -> str:
     const downloadButton = document.getElementById("download-tab");
     const candidateSection = document.getElementById("candidate-section");
     const candidateList = document.getElementById("candidate-list");
+    const fretboardSection = document.getElementById("fretboard-section");
+    const fretboardSvg = document.getElementById("fretboard-svg");
     const downloadFilename = "guitar-tab-agent-tab.txt";
     let selectedTabText = "";
     let selectedCandidateEvents = [];
@@ -289,8 +303,210 @@ def render_index_html() -> str:
     let activeOscillators = [];
     let playbackTimers = [];
 
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const FRETBOARD_STRING_COUNT = 6;
+    const FRETBOARD_DEFAULT_MAX_FRET = 15;
+    const FRETBOARD_ABSOLUTE_MAX_FRET = 24;
+    const FRETBOARD_SINGLE_MARKER_FRETS = [3, 5, 7, 9, 15, 17, 21];
+    const FRETBOARD_DOUBLE_MARKER_FRETS = [12, 24];
+    const FRETBOARD_LEFT_MARGIN = 12;
+    const FRETBOARD_OPEN_LANE_WIDTH = 32;
+    const FRETBOARD_FRET_WIDTH = 32;
+    const FRETBOARD_RIGHT_MARGIN = 16;
+    const FRETBOARD_TOP_MARGIN = 16;
+    const FRETBOARD_BOTTOM_MARGIN = 16;
+    const FRETBOARD_STRING_SPACING = 20;
+    const FRETBOARD_DOT_RADIUS = 6;
+
     function midiToFrequency(pitchMidi) {{
       return 440 * 2 ** ((pitchMidi - 69) / 12);
+    }}
+
+    function fretDotId(stringNumber, fret) {{
+      return `fret-dot-${{stringNumber}}-${{fret}}`;
+    }}
+
+    function fretboardMaxFret(events) {{
+      let maxFret = FRETBOARD_DEFAULT_MAX_FRET;
+      for (const event of events) {{
+        const fret = Number(event.fret);
+        if (Number.isFinite(fret) && fret > maxFret) {{
+          maxFret = Math.min(FRETBOARD_ABSOLUTE_MAX_FRET, fret);
+        }}
+      }}
+      return maxFret;
+    }}
+
+    function fretboardStringY(stringNumber) {{
+      return FRETBOARD_TOP_MARGIN + (stringNumber - 1) * FRETBOARD_STRING_SPACING;
+    }}
+
+    function fretboardNutX() {{
+      return FRETBOARD_LEFT_MARGIN + FRETBOARD_OPEN_LANE_WIDTH;
+    }}
+
+    function fretboardOpenLaneX() {{
+      return FRETBOARD_LEFT_MARGIN + FRETBOARD_OPEN_LANE_WIDTH / 2;
+    }}
+
+    function fretboardFretLineX(fret) {{
+      return fretboardNutX() + fret * FRETBOARD_FRET_WIDTH;
+    }}
+
+    function fretboardDotX(fret) {{
+      if (fret <= 0) {{
+        return fretboardOpenLaneX();
+      }}
+      return fretboardNutX() + (fret - 0.5) * FRETBOARD_FRET_WIDTH;
+    }}
+
+    function createSvgElement(tag, attributes) {{
+      const element = document.createElementNS(SVG_NS, tag);
+      for (const [key, value] of Object.entries(attributes)) {{
+        element.setAttribute(key, String(value));
+      }}
+      return element;
+    }}
+
+    function buildFretboard(maxFret) {{
+      fretboardSvg.textContent = "";
+      const bottomY = fretboardStringY(FRETBOARD_STRING_COUNT);
+      const width = fretboardFretLineX(maxFret) + FRETBOARD_RIGHT_MARGIN;
+      const height = bottomY + FRETBOARD_BOTTOM_MARGIN;
+      fretboardSvg.setAttribute("viewBox", `0 0 ${{width}} ${{height}}`);
+      fretboardSvg.setAttribute("width", String(width));
+      fretboardSvg.setAttribute("height", String(height));
+
+      for (let stringNumber = 1; stringNumber <= FRETBOARD_STRING_COUNT; stringNumber += 1) {{
+        const y = fretboardStringY(stringNumber);
+        fretboardSvg.appendChild(createSvgElement("line", {{
+          class: "fretboard-string",
+          x1: FRETBOARD_LEFT_MARGIN,
+          y1: y,
+          x2: width - FRETBOARD_RIGHT_MARGIN,
+          y2: y,
+        }}));
+      }}
+
+      for (let fret = 1; fret <= maxFret; fret += 1) {{
+        const x = fretboardFretLineX(fret);
+        fretboardSvg.appendChild(createSvgElement("line", {{
+          class: "fretboard-fret",
+          x1: x,
+          y1: fretboardStringY(1),
+          x2: x,
+          y2: bottomY,
+        }}));
+      }}
+
+      fretboardSvg.appendChild(createSvgElement("line", {{
+        class: "fretboard-nut",
+        x1: fretboardNutX(),
+        y1: fretboardStringY(1),
+        x2: fretboardNutX(),
+        y2: bottomY,
+      }}));
+
+      const markerY = bottomY + 10;
+      for (const fret of FRETBOARD_SINGLE_MARKER_FRETS) {{
+        if (fret > maxFret) {{
+          continue;
+        }}
+        fretboardSvg.appendChild(createSvgElement("circle", {{
+          class: "fretboard-marker",
+          cx: fretboardDotX(fret),
+          cy: markerY,
+          r: 2.5,
+        }}));
+      }}
+      for (const fret of FRETBOARD_DOUBLE_MARKER_FRETS) {{
+        if (fret > maxFret) {{
+          continue;
+        }}
+        const cx = fretboardDotX(fret);
+        fretboardSvg.appendChild(createSvgElement("circle", {{
+          class: "fretboard-marker",
+          cx: cx - 4,
+          cy: markerY,
+          r: 2.5,
+        }}));
+        fretboardSvg.appendChild(createSvgElement("circle", {{
+          class: "fretboard-marker",
+          cx: cx + 4,
+          cy: markerY,
+          r: 2.5,
+        }}));
+      }}
+    }}
+
+    function renderFretboardDots(events) {{
+      const seen = new Set();
+      for (const event of events) {{
+        const stringNumber = Number(event.string);
+        const fret = Number(event.fret);
+        if (!Number.isFinite(stringNumber) || !Number.isFinite(fret)) {{
+          continue;
+        }}
+        const id = fretDotId(stringNumber, fret);
+        if (seen.has(id)) {{
+          continue;
+        }}
+        seen.add(id);
+        fretboardSvg.appendChild(createSvgElement("circle", {{
+          class: "fretboard-dot",
+          id,
+          cx: fretboardDotX(fret),
+          cy: fretboardStringY(stringNumber),
+          r: FRETBOARD_DOT_RADIUS,
+        }}));
+      }}
+    }}
+
+    function renderFretboard(events) {{
+      if (!events.length) {{
+        fretboardSection.hidden = true;
+        fretboardSvg.textContent = "";
+        return;
+      }}
+      buildFretboard(fretboardMaxFret(events));
+      renderFretboardDots(events);
+      fretboardSection.hidden = false;
+    }}
+
+    function clearFretboardHighlights() {{
+      const activeDots = fretboardSvg.querySelectorAll(".fretboard-dot.active");
+      for (const dot of activeDots) {{
+        dot.classList.remove("active");
+      }}
+    }}
+
+    function scheduleFretboardHighlights(events, context, baseStart, scheduleStart) {{
+      for (const event of events) {{
+        const stringNumber = Number(event.string);
+        const fret = Number(event.fret);
+        const startSeconds = Number(event.start);
+        const endSeconds = Number(event.end);
+        if (
+          !Number.isFinite(stringNumber) ||
+          !Number.isFinite(fret) ||
+          !Number.isFinite(startSeconds) ||
+          !Number.isFinite(endSeconds)
+        ) {{
+          continue;
+        }}
+        const dot = document.getElementById(fretDotId(stringNumber, fret));
+        if (!dot) {{
+          continue;
+        }}
+        const noteStart = scheduleStart + Math.max(0, startSeconds - baseStart);
+        const duration = Math.max(0.05, endSeconds - startSeconds);
+        const noteEnd = noteStart + duration;
+        const startDelayMs = Math.max(0, noteStart - context.currentTime) * 1000;
+        const endDelayMs = Math.max(0, noteEnd - context.currentTime) * 1000;
+        const highlightOnTimer = setTimeout(() => dot.classList.add("active"), startDelayMs);
+        const highlightOffTimer = setTimeout(() => dot.classList.remove("active"), endDelayMs);
+        playbackTimers.push(highlightOnTimer, highlightOffTimer);
+      }}
     }}
 
     function stopPlayback() {{
@@ -311,6 +527,7 @@ def render_index_html() -> str:
         }}
       }}
       activeOscillators = [];
+      clearFretboardHighlights();
       playButton.disabled = !selectedCandidateEvents.length;
       stopButton.disabled = true;
     }}
@@ -323,6 +540,7 @@ def render_index_html() -> str:
       downloadButton.disabled = !selectedTabText;
       playButton.disabled = !selectedCandidateEvents.length;
       stopButton.disabled = true;
+      renderFretboard(selectedCandidateEvents);
     }}
 
     function renderCandidates(candidates) {{
@@ -411,6 +629,8 @@ def render_index_html() -> str:
       const baseStart = starts.length ? Math.min(...starts) : 0;
       const scheduleStart = audioContext.currentTime + 0.05;
       let latestEnd = scheduleStart;
+
+      scheduleFretboardHighlights(selectedCandidateEvents, audioContext, baseStart, scheduleStart);
 
       for (const event of selectedCandidateEvents) {{
         const pitchMidi = Number(event.pitch_midi);

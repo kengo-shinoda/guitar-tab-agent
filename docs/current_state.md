@@ -26,6 +26,7 @@ Implemented capabilities include:
 - optional single-note mode for mostly monophonic phrases
 - candidate selection in the web UI
 - selected candidate playback
+- SVG fretboard view for the selected candidate, with the active note highlighted during playback
 - copy/download of selected TAB
 - playback-ready event payloads
 - improved ASCII TAB readability for multi-digit frets
@@ -45,6 +46,7 @@ Key improvements:
 - Single-note mode can suppress near-simultaneous extra detections for monophonic phrases.
 - Candidate payloads contain event metadata for playback and later correction UI.
 - Selected candidate playback works in the browser.
+- The web UI shows a fretboard view of the selected candidate, highlighting the currently sounding note in sync with playback.
 - TAB display blocks are wider and horizontally scrollable.
 - Adjacent multi-digit frets are now spaced more readably.
 - Close sequential events are displayed in distinct TAB columns.

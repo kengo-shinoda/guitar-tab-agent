@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "tabgen-web",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": ["run", "--no-sync", "tabgen", "web"],
+      "port": 8765
+    }
+  ]
+}
