@@ -1,4 +1,10 @@
-import type { ChangeEvent, DragEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type DragEvent } from "react";
+
+import {
+  isRecordingSupported,
+  startRecording,
+  type RecorderSession
+} from "../audio/recorder";
 
 interface UploadCardProps {
   readonly file: File | null;
@@ -6,6 +12,8 @@ interface UploadCardProps {
   readonly isRunning: boolean;
   readonly onFileChange: (file: File | null) => void;
   readonly onDragOverChange: (isDragOver: boolean) => void;
+  readonly onStatusChange: (message: string) => void;
+  readonly onErrorChange: (message: string) => void;
 }
 
 export function UploadCard({
@@ -13,10 +21,25 @@ export function UploadCard({
   isDragOver,
   isRunning,
   onFileChange,
-  onDragOverChange
+  onDragOverChange,
+  onStatusChange,
+  onErrorChange
 }: UploadCardProps) {
+  const [recorderSession, setRecorderSession] = useState<RecorderSession | null>(
+    null
+  );
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const canRecord = isRecordingSupported();
+  const isRecording = recorderSession !== null;
+
+  useEffect(() => {
+    return () => recorderSession?.cancel();
+  }, [recorderSession]);
+
   function handleFileInputChange(event: ChangeEvent<HTMLInputElement>): void {
     onFileChange(event.currentTarget.files?.[0] ?? null);
+    onStatusChange("");
+    onErrorChange("");
   }
 
   function handleDragOver(event: DragEvent<HTMLDivElement>): void {
@@ -27,7 +50,49 @@ export function UploadCard({
   function handleDrop(event: DragEvent<HTMLDivElement>): void {
     event.preventDefault();
     onDragOverChange(false);
+    if (isRunning || isRecording) {
+      return;
+    }
     onFileChange(event.dataTransfer.files?.[0] ?? null);
+    onStatusChange("");
+    onErrorChange("");
+  }
+
+  async function handleStartRecording(): Promise<void> {
+    onStatusChange("");
+    onErrorChange("");
+    setElapsedSeconds(0);
+    try {
+      const session = await startRecording({
+        onElapsed: setElapsedSeconds,
+        onAutoStop: (recordedFile) => {
+          onFileChange(recordedFile);
+          setRecorderSession(null);
+          onStatusChange("Recording ready. Press Generate to analyze it.");
+        }
+      });
+      setRecorderSession(session);
+    } catch (caught) {
+      onErrorChange(errorMessage(caught));
+      setRecorderSession(null);
+    }
+  }
+
+  async function handleStopRecording(): Promise<void> {
+    const session = recorderSession;
+    if (session === null) {
+      return;
+    }
+    try {
+      const recordedFile = await session.stop();
+      onFileChange(recordedFile);
+      onStatusChange("Recording ready. Press Generate to analyze it.");
+      onErrorChange("");
+    } catch (caught) {
+      onErrorChange(errorMessage(caught));
+    } finally {
+      setRecorderSession(null);
+    }
   }
 
   return (
@@ -45,7 +110,7 @@ export function UploadCard({
           type="file"
           accept="audio/*"
           required
-          disabled={isRunning}
+          disabled={isRunning || isRecording}
           onChange={handleFileInputChange}
         />
         <label className="file-picker-label" htmlFor="audio-file">
@@ -55,14 +120,60 @@ export function UploadCard({
         <span id="selected-file-name" className="filename" aria-live="polite">
           {file?.name ?? "No file selected"}
         </span>
+        {canRecord ? (
+          <div className="recorder-control">
+            {isRecording ? (
+              <>
+                <span className="recording-state" aria-live="polite">
+                  <span className="recording-dot" aria-hidden="true" />
+                  Recording {formatElapsed(elapsedSeconds)}
+                </span>
+                <button
+                  className="button-secondary"
+                  type="button"
+                  onClick={() => void handleStopRecording()}
+                >
+                  Stop recording
+                </button>
+              </>
+            ) : (
+              <button
+                className="text-button"
+                type="button"
+                disabled={isRunning}
+                onClick={() => void handleStartRecording()}
+              >
+                Record with microphone
+              </button>
+            )}
+            <p className="recorder-caption">Recording stays on this device.</p>
+          </div>
+        ) : null}
         <p className="muted">Accepted input: short, clean, mostly single-note guitar audio.</p>
         <p className="muted">Audio is processed locally and never leaves your machine.</p>
       </div>
       <div className="form-actions">
-        <button className="button-primary" type="submit" disabled={isRunning}>
+        <button
+          className="button-primary"
+          type="submit"
+          disabled={isRunning || isRecording}
+        >
           Generate
         </button>
       </div>
     </section>
   );
+}
+
+function formatElapsed(seconds: number): string {
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = seconds % 60;
+  return `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
+}
+
+function errorMessage(caught: unknown): string {
+  if (caught instanceof Error) {
+    return caught.message;
+  }
+  return "Could not start the microphone. Choose an audio file instead.";
 }

@@ -73,3 +73,7 @@ Spotify copyright and license attribution when distributing the static build.
 - Basic Pitch note events in the browser are not guaranteed byte-identical to
   Python Basic Pitch. Strict parity applies from `NoteEvent` onward.
 - TAB output is draft quality. Review and correction are expected.
+- Microphone recording prompts for browser permission and is capped at 30
+  seconds for the short-phrase MVP.
+- Recorded audio is converted into the same local file-style input as upload
+  audio; it stays on the device and is not persisted by the app.

@@ -169,6 +169,19 @@ button:disabled {
   color: var(--text);
 }
 
+.text-button {
+  background: transparent;
+  border: 0;
+  color: var(--primary);
+  min-height: 0;
+  padding: 0;
+}
+
+.text-button:hover:not(:disabled) {
+  color: var(--primary-hover);
+  text-decoration: underline;
+}
+
 .page-header {
   margin-bottom: 24px;
 }
@@ -242,6 +255,52 @@ button:disabled {
   font-variant-numeric: tabular-nums;
   margin: 0;
   min-height: 18px;
+}
+
+.recorder-control {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  justify-content: center;
+}
+
+.recording-state {
+  align-items: center;
+  color: var(--text);
+  display: inline-flex;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  gap: 8px;
+}
+
+.recording-dot {
+  animation: recording-pulse 1s ease-in-out infinite;
+  background: var(--error);
+  border-radius: 999px;
+  height: 8px;
+  width: 8px;
+}
+
+.recorder-caption {
+  color: var(--text-secondary);
+  flex-basis: 100%;
+  font-size: 12px;
+  margin: 0;
+}
+
+@keyframes recording-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.45;
+    transform: scale(0.75);
+  }
 }
 
 .form-actions {
