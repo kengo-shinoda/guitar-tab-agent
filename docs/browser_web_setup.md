@@ -64,8 +64,13 @@ publishing.
 ## Privacy
 
 All inference runs in the browser. Audio does not leave the device during
-generation. During review, the only network traffic observed was loading the
-app's own static assets from the same origin.
+generation. The published GitHub Pages site uses Cloudflare Web Analytics for
+cookieless page statistics and Web Vitals; no audio, filenames, TAB output, or
+settings are transmitted, and local or self-hosted builds contain no analytics.
+In production, expect `static.cloudflareinsights.com` for the analytics script
+and `cloudflareinsights.com` for the beacon, in addition to same-origin static
+assets. There is no CSP today; if one is added later, these two origins must be
+allowed for the published analytics build.
 
 ## Attribution
 
