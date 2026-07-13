@@ -105,6 +105,8 @@ uv sync --extra audio
 
 ## Browser Web App
 
+Try it: https://kengo-shinoda.github.io/guitar-tab-agent/ (experimental alpha).
+
 The browser-only web app lives in `web/` and runs the audio-to-TAB draft flow
 entirely in the browser with static assets. Audio is processed in-browser and
 is never uploaded by the app. See

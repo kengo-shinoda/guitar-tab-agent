@@ -47,6 +47,9 @@ GitHub Pages deployment is prepared but not enabled automatically. The prepared
 workflow is `.github/workflows/deploy-web-pages.yml`, and it only runs through
 `workflow_dispatch`.
 
+The app is currently published at https://kengo-shinoda.github.io/guitar-tab-agent/;
+the steps below remain valid for redeploys.
+
 To publish with GitHub Pages, a maintainer must:
 
 1. Open the repository on GitHub.
