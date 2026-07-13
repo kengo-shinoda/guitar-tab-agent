@@ -1,0 +1,75 @@
+# Browser Web Setup
+
+## Prerequisites
+
+- Node.js 22 or newer.
+- npm.
+
+## Development
+
+Install dependencies and start the Vite dev server:
+
+```bash
+cd web
+npm ci
+npm run dev
+```
+
+## Checks
+
+Run the browser package checks from `web/`:
+
+```bash
+npm run typecheck
+npm run test
+npm run build
+```
+
+## Preview
+
+Preview a production build from `web/`:
+
+```bash
+npm run preview
+```
+
+## Static Hosting
+
+`npm run build` writes static files to `web/dist/`. The app can be served by
+any static file server.
+
+GitHub Pages deployment is prepared but not enabled automatically. The prepared
+workflow is `.github/workflows/deploy-web-pages.yml`, and it only runs through
+`workflow_dispatch`.
+
+To publish with GitHub Pages, a maintainer must:
+
+1. Open the repository on GitHub.
+2. Go to Settings > Pages.
+3. Set Source to GitHub Actions.
+4. Go to Actions > Deploy Web To GitHub Pages.
+5. Click Run workflow and confirm the branch.
+
+Do not add a push trigger unless the project intentionally wants automatic
+publishing.
+
+## Privacy
+
+All inference runs in the browser. Audio does not leave the device during
+generation. During review, the only network traffic observed was loading the
+app's own static assets from the same origin.
+
+## Attribution
+
+The browser MVP uses `@spotify/basic-pitch`, licensed under Apache-2.0. Preserve
+Spotify copyright and license attribution when distributing the static build.
+
+## Known Limitations
+
+- Analysis pauses while the tab is hidden or backgrounded because TensorFlow.js
+  yields through `requestAnimationFrame`.
+- The first Generate action downloads and warms the model, about 900 KB, and is
+  slower than later runs.
+- Basic Pitch note events in the browser are not guaranteed byte-identical to
+  Python Basic Pitch. Strict parity applies from `NoteEvent` onward.
+- TAB output is draft quality. Review and correction are expected.
