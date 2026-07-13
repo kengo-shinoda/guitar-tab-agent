@@ -56,7 +56,7 @@ The MVP target is not perfect publication-quality notation. The MVP target is a 
 - `src/guitar_tab_agent/tab/`: TAB rendering and export.
 - `src/guitar_tab_agent/web/`: minimal local web UI for audio-to-TAB workflows.
 - `src/guitar_tab_agent/cli.py`: command-line interface backing the `tabgen` command.
-- `docs/`: product requirements, architecture, evaluation, roadmap.
+- `docs/`: public architecture, evaluation, and product-scope notes; forward work is tracked in GitHub issues.
 - `tests/`: unit and integration tests.
 
 ## Coding rules
@@ -98,4 +98,4 @@ Treat the following as high-priority issues:
 ## When uncertain
 
 Ask for a design note instead of implementing a speculative large feature.
-Prefer documenting assumptions in `docs/architecture.md` before coding.
+Prefer documenting durable assumptions in `docs/architecture.md` before coding, and use GitHub issues for planned follow-up work.
