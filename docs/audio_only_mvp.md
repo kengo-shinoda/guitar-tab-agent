@@ -95,8 +95,8 @@ Recommended organization:
 - `src/guitar_tab_agent/tab/`: ASCII TAB rendering and future export formats.
 - `src/guitar_tab_agent/video/`: advanced/future video evidence.
 - `src/guitar_tab_agent/web/` or `apps/web/`: future minimal web app.
-- `docs/`: product scope, architecture, limitations, roadmap, and future
-  multimodal design.
+- `docs/`: product scope, architecture, limitations, and public design notes;
+  planned follow-up work belongs in GitHub issues.
 - `examples/`: only safe synthetic or self-generated examples.
 
 The CLI should remain a thin wrapper around reusable workflow functions. A

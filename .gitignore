@@ -8,3 +8,9 @@ __pycache__/
 dist/
 build/
 *.egg-info/
+private/
+notes/
+scratch/
+docs/internal/
+*.private.md
+*.local.md

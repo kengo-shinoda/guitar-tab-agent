@@ -224,19 +224,12 @@ material in demos, tests, or user-facing examples.
 ## Deeper Docs
 
 - [Audio-only MVP scope](docs/audio_only_mvp.md)
-- [Audio-only smoke checkpoint](docs/audio_only_smoke_checkpoint.md)
-- [Local web UI smoke checkpoint](docs/local_web_smoke_checkpoint.md)
 - [Architecture](docs/architecture.md)
-- [Current state handoff](docs/current_state.md)
 - [Demo material policy](docs/demo_material_policy.md)
 - [Local web upload handling review](docs/local_web_upload_handling.md)
-- [Codex for OSS maintenance plan](docs/codex_for_oss_plan.md)
-- [Public alpha release checklist](docs/public_alpha_release_checklist.md)
-- [Competitive positioning](docs/competitive_positioning.md)
-- Future/advanced video material:
-  - [Real-image hand landmark smoke test](docs/real_image_hand_landmark_smoke.md)
-  - [Video-assisted smoke test](docs/video_assisted_smoke_test.md)
-  - [Future multimodal fusion](docs/future_multimodal_fusion.md)
+- [Browser web setup](docs/browser_web_setup.md)
+- [Browser web port](docs/browser_web_port.md)
+- [Evaluation](docs/evaluation.md)
 
 ## Local Development
 
