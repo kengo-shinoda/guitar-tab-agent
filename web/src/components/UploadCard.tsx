@@ -1,10 +1,17 @@
-import { useEffect, useState, type ChangeEvent, type DragEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type DragEvent
+} from "react";
 
 import {
   isRecordingSupported,
   startRecording,
   type RecorderSession
 } from "../audio/recorder";
+import { syncFileInputToFile } from "./fileInput";
 
 interface UploadCardProps {
   readonly file: File | null;
@@ -25,10 +32,12 @@ export function UploadCard({
   onStatusChange,
   onErrorChange
 }: UploadCardProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
   const [recorderSession, setRecorderSession] = useState<RecorderSession | null>(
     null
   );
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [hasUnsyncedRecording, setHasUnsyncedRecording] = useState(false);
   const canRecord = isRecordingSupported();
   const isRecording = recorderSession !== null;
 
@@ -37,9 +46,34 @@ export function UploadCard({
   }, [recorderSession]);
 
   function handleFileInputChange(event: ChangeEvent<HTMLInputElement>): void {
-    onFileChange(event.currentTarget.files?.[0] ?? null);
+    handleInputSelection(event.currentTarget);
+  }
+
+  function handleInputSelection(input: HTMLInputElement): void {
+    setHasUnsyncedRecording(false);
+    onFileChange(input.files?.[0] ?? null);
     onStatusChange("");
     onErrorChange("");
+  }
+
+  function selectFileThroughInput(file: File): boolean {
+    const input = inputRef.current;
+    if (input === null || !syncFileInputToFile(input, file)) {
+      return false;
+    }
+
+    handleInputSelection(input);
+    return true;
+  }
+
+  function selectRecordedFile(recordedFile: File): void {
+    if (!selectFileThroughInput(recordedFile)) {
+      setHasUnsyncedRecording(true);
+      onFileChange(recordedFile);
+      onStatusChange("");
+      onErrorChange("");
+    }
+    onStatusChange("Recording ready. Press Generate to analyze it.");
   }
 
   function handleDragOver(event: DragEvent<HTMLDivElement>): void {
@@ -53,9 +87,13 @@ export function UploadCard({
     if (isRunning || isRecording) {
       return;
     }
-    onFileChange(event.dataTransfer.files?.[0] ?? null);
-    onStatusChange("");
-    onErrorChange("");
+    const droppedFile = event.dataTransfer.files?.[0] ?? null;
+    if (droppedFile === null || !selectFileThroughInput(droppedFile)) {
+      setHasUnsyncedRecording(false);
+      onFileChange(droppedFile);
+      onStatusChange("");
+      onErrorChange("");
+    }
   }
 
   async function handleStartRecording(): Promise<void> {
@@ -66,9 +104,8 @@ export function UploadCard({
       const session = await startRecording({
         onElapsed: setElapsedSeconds,
         onAutoStop: (recordedFile) => {
-          onFileChange(recordedFile);
+          selectRecordedFile(recordedFile);
           setRecorderSession(null);
-          onStatusChange("Recording ready. Press Generate to analyze it.");
         }
       });
       setRecorderSession(session);
@@ -85,9 +122,7 @@ export function UploadCard({
     }
     try {
       const recordedFile = await session.stop();
-      onFileChange(recordedFile);
-      onStatusChange("Recording ready. Press Generate to analyze it.");
-      onErrorChange("");
+      selectRecordedFile(recordedFile);
     } catch (caught) {
       onErrorChange(errorMessage(caught));
     } finally {
@@ -109,7 +144,8 @@ export function UploadCard({
           name="audio"
           type="file"
           accept="audio/*"
-          required
+          required={!hasUnsyncedRecording}
+          ref={inputRef}
           disabled={isRunning || isRecording}
           onChange={handleFileInputChange}
         />
