@@ -19,6 +19,13 @@ export interface PlaybackHandle {
   readonly latestEnd: number;
 }
 
+export interface PlaybackOptions {
+  readonly volumeFactor?: number;
+}
+
+const MIN_GAIN = 0.0001;
+const DEFAULT_PEAK_GAIN = 0.16;
+
 let audioContext: AudioContext | null = null;
 let activeOscillators: OscillatorNode[] = [];
 let activeGains: GainNode[] = [];
@@ -28,6 +35,14 @@ let playbackEndCallback: (() => void) | null = null;
 
 export function midiToFrequency(pitchMidi: number): number {
   return 440 * 2 ** ((pitchMidi - 69) / 12);
+}
+
+export function peakGainForVolumeFactor(volumeFactor = 1): number {
+  const peak = DEFAULT_PEAK_GAIN * volumeFactor;
+  if (!Number.isFinite(peak)) {
+    return DEFAULT_PEAK_GAIN;
+  }
+  return Math.min(1, Math.max(MIN_GAIN, peak));
 }
 
 export function scheduledNotesForEvents(
@@ -81,7 +96,8 @@ export async function playEvents(
     readonly setHighlight: (id: string, active: boolean) => void;
     readonly clearHighlights: () => void;
     readonly onEnded: () => void;
-  }
+  },
+  options: PlaybackOptions = {}
 ): Promise<PlaybackHandle | null> {
   if (events.length === 0) {
     return null;
@@ -97,6 +113,7 @@ export async function playEvents(
 
   const scheduleStart = audioContext.currentTime + 0.05;
   const scheduledNotes = scheduledNotesForEvents(events, scheduleStart);
+  const peakGain = peakGainForVolumeFactor(options.volumeFactor);
   let latestEnd = scheduleStart;
 
   for (const target of highlightTargetsForEvents(events, scheduleStart)) {
@@ -115,10 +132,10 @@ export async function playEvents(
       midiToFrequency(scheduledNote.event.pitch_midi),
       scheduledNote.noteStart
     );
-    gain.gain.setValueAtTime(0.0001, scheduledNote.noteStart);
-    gain.gain.exponentialRampToValueAtTime(0.08, scheduledNote.noteStart + 0.01);
-    gain.gain.setValueAtTime(0.08, scheduledNote.releaseStart);
-    gain.gain.exponentialRampToValueAtTime(0.0001, scheduledNote.noteEnd);
+    gain.gain.setValueAtTime(MIN_GAIN, scheduledNote.noteStart);
+    gain.gain.exponentialRampToValueAtTime(peakGain, scheduledNote.noteStart + 0.01);
+    gain.gain.setValueAtTime(peakGain, scheduledNote.releaseStart);
+    gain.gain.exponentialRampToValueAtTime(MIN_GAIN, scheduledNote.noteEnd);
     oscillator.connect(gain);
     gain.connect(audioContext.destination);
     oscillator.start(scheduledNote.noteStart);
