@@ -26,7 +26,7 @@ export function ResultsToolbar({
         disabled={!canPlay || isPlaying}
         onClick={onPlay}
       >
-        Play selected
+        Preview detected notes
       </button>
       <button
         id="stop-tab"

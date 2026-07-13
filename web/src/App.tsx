@@ -21,7 +21,7 @@ import { noteEventFromJson } from "./core/schema";
 
 const DOWNLOAD_FILENAME = "guitar-tab-agent-tab.txt";
 const LIMITATION =
-  "Output is a playable/editable TAB draft, not exact ground truth fingering.";
+  "Experimental alpha: output is a set of playable, reviewable TAB draft candidates, not exact ground-truth fingering.";
 
 const DEFAULT_SETTINGS: AdvancedSettingsState = {
   minConfidence: "0.55",
@@ -203,6 +203,17 @@ export function App() {
           />
         </>
       ) : null}
+      <footer className="page-footer muted">
+        Experimental alpha. Audio is processed in your browser and never uploaded.
+        Feedback:{" "}
+        <a
+          href="https://github.com/kengo-shinoda/guitar-tab-agent/issues"
+          target="_blank"
+          rel="noopener"
+        >
+          GitHub Issues
+        </a>
+      </footer>
     </>
   );
 }

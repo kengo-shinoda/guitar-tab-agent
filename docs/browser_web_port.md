@@ -3,7 +3,7 @@
 ## Purpose
 
 The browser version is a static, local-first version of the audio-only TAB draft
-workflow. It should turn short, clean guitar audio into multiple editable TAB
+workflow. It should turn short, clean guitar audio into multiple reviewable TAB
 candidates, make ambiguity visible, and keep the guitarist in the review loop.
 
 Audio stays on the user's device. The browser app is for draft-quality TAB, not

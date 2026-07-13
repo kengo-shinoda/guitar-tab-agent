@@ -1,5 +1,10 @@
 # Browser Web Setup
 
+This browser app is an experimental alpha for short, clean guitar audio. It
+generates playable, reviewable TAB candidates, not exact ground-truth
+fingering. Feedback and reproducible issues should be filed through
+[GitHub Issues](https://github.com/kengo-shinoda/guitar-tab-agent/issues).
+
 ## Prerequisites
 
 - Node.js 22 or newer.
@@ -61,8 +66,11 @@ app's own static assets from the same origin.
 
 ## Attribution
 
-The browser MVP uses `@spotify/basic-pitch`, licensed under Apache-2.0. Preserve
-Spotify copyright and license attribution when distributing the static build.
+The browser MVP uses `@spotify/basic-pitch`, licensed under Apache-2.0, and its
+browser model assets. Preserve Spotify copyright and license attribution when
+distributing the static build. See
+[Browser web port](browser_web_port.md) for implementation notes and parity
+boundaries.
 
 ## Known Limitations
 
@@ -77,3 +85,5 @@ Spotify copyright and license attribution when distributing the static build.
   seconds for the short-phrase MVP.
 - Recorded audio is converted into the same local file-style input as upload
   audio; it stays on the device and is not persisted by the app.
+- Preview tones are synthetic pitch-only tones. They cannot express the audible
+  difference between same-pitch/different-string TAB candidates.

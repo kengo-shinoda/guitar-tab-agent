@@ -15,7 +15,7 @@ The current public MVP focuses on:
 - short, clean guitar audio
 - monophonic or mostly single-note phrases
 - local-first CLI and local browser workflows
-- playable, editable TAB drafts rather than exact ground-truth fingering
+- playable, reviewable TAB drafts rather than exact ground-truth fingering
 
 Please keep contributions aligned with this scope unless an issue explicitly
 states otherwise.
