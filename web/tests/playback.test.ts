@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   highlightTargetsForEvents,
   midiToFrequency,
+  peakGainForVolumeFactor,
   scheduledNotesForEvents
 } from "../src/audio/playback";
 
@@ -10,6 +11,18 @@ describe("playback pure helpers", () => {
   it("converts MIDI pitch to equal-tempered frequency", () => {
     expect(midiToFrequency(69)).toBe(440);
     expect(midiToFrequency(81)).toBe(880);
+  });
+
+  it("uses a 0.16 default preview peak", () => {
+    expect(peakGainForVolumeFactor()).toBe(0.16);
+  });
+
+  it("scales the preview peak by the volume factor", () => {
+    expect(peakGainForVolumeFactor(0.5)).toBe(0.08);
+  });
+
+  it("clamps silent preview volume to the exponential ramp floor", () => {
+    expect(peakGainForVolumeFactor(0)).toBe(0.0001);
   });
 
   it("normalizes note starts from the first event and applies envelope timings", () => {

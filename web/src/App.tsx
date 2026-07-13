@@ -42,6 +42,7 @@ export function App() {
   const [candidates, setCandidates] = useState<RenderedTabCandidatePayload[]>([]);
   const [selectedRank, setSelectedRank] = useState<number | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [previewVolume, setPreviewVolume] = useState(100);
   const [activeDotIds, setActiveDotIds] = useState<ReadonlySet<string>>(new Set());
 
   const selectedCandidate =
@@ -98,21 +99,25 @@ export function App() {
     if (selectedCandidate == null || selectedCandidate.events.length === 0) {
       return;
     }
-    const handle = await playEvents(selectedCandidate.events, {
-      setHighlight: (id, active) => {
-        setActiveDotIds((current) => {
-          const next = new Set(current);
-          if (active) {
-            next.add(id);
-          } else {
-            next.delete(id);
-          }
-          return next;
-        });
+    const handle = await playEvents(
+      selectedCandidate.events,
+      {
+        setHighlight: (id, active) => {
+          setActiveDotIds((current) => {
+            const next = new Set(current);
+            if (active) {
+              next.add(id);
+            } else {
+              next.delete(id);
+            }
+            return next;
+          });
+        },
+        clearHighlights: () => setActiveDotIds(new Set()),
+        onEnded: () => setIsPlaying(false)
       },
-      clearHighlights: () => setActiveDotIds(new Set()),
-      onEnded: () => setIsPlaying(false)
-    });
+      { volumeFactor: previewVolume / 100 }
+    );
     setIsPlaying(handle !== null);
   }
 
@@ -193,6 +198,8 @@ export function App() {
             onStop={handleStop}
             onCopy={() => void handleCopy()}
             onDownload={handleDownload}
+            previewVolume={previewVolume}
+            onPreviewVolumeChange={setPreviewVolume}
           />
           <Fretboard events={selectedCandidate.events} activeDotIds={activeDotIds} />
           <TabOutput tab={selectedCandidate.tab} />

@@ -359,10 +359,29 @@ details > summary {
 }
 
 .toolbar {
+  align-items: center;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 24px;
+}
+
+.volume-control {
+  align-items: center;
+  color: var(--text-secondary);
+  display: inline-flex;
+  font-size: 14px;
+  gap: 8px;
+  margin: 0 4px;
+}
+
+.volume-control input[type="range"] {
+  accent-color: var(--primary);
+  margin-top: 0;
+  max-width: 120px;
+  min-height: 0;
+  padding: 0;
+  width: 120px;
 }
 
 #fretboard-section {
