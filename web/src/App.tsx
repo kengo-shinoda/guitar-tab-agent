@@ -171,6 +171,8 @@ export function App() {
           isRunning={isRunning}
           onFileChange={setFile}
           onDragOverChange={setIsDragOver}
+          onStatusChange={setStatus}
+          onErrorChange={setError}
         />
         <AdvancedSettings settings={settings} onChange={setSettings} />
       </form>
