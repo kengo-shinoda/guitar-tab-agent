@@ -419,7 +419,8 @@ def test_render_index_html_includes_controls_and_limitation() -> None:
     assert 'name="single_note"' in html
     assert 'type="checkbox"' in html
     assert "Single-note mode" in html
-    assert "playable/editable TAB draft" in html
+    assert "playable, reviewable TAB draft" in html
+    assert "development/regression UI" in html
 
 
 def test_render_index_html_includes_download_tab_control() -> None:
@@ -446,7 +447,7 @@ def test_render_index_html_includes_selected_candidate_playback_controls() -> No
     html = render_index_html()
 
     assert 'id="play-tab"' in html
-    assert "Play selected" in html
+    assert "Preview detected notes" in html
     assert 'id="stop-tab"' in html
     assert ">Stop</button>" in html
     assert "new AudioContext()" in html

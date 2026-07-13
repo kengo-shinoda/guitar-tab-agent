@@ -196,8 +196,9 @@ def render_index_html() -> str:
     """Render the single-page local UI."""
 
     limitation = (
-        "Output is a playable/editable TAB draft, not exact ground truth "
-        "fingering."
+        "Output is a playable, reviewable TAB draft (development/regression UI; "
+        "the browser app under web/ is the primary user-facing UI), not exact "
+        "ground truth fingering."
     )
     escaped_limitation = html.escape(limitation)
     return f"""<!doctype html>
@@ -630,7 +631,7 @@ def render_index_html() -> str:
   </form>
   <p id="message" class="status-line" aria-live="polite"></p>
   <div id="tab-actions" class="toolbar" aria-label="TAB actions" hidden>
-    <button id="play-tab" class="button-outline" type="button" disabled>Play selected</button>
+    <button id="play-tab" class="button-outline" type="button" disabled>Preview detected notes</button>
     <button id="stop-tab" class="button-secondary" type="button" disabled>Stop</button>
     <button id="copy-tab" class="button-secondary" type="button">Copy TAB</button>
     <button id="download-tab" class="button-secondary" type="button" disabled>Download TAB</button>

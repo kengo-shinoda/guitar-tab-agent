@@ -192,6 +192,10 @@ button:disabled {
   margin: 6px 0 0;
 }
 
+.page-footer {
+  margin-top: 32px;
+}
+
 .panel {
   background: var(--main-surface);
   border: 1px solid var(--border);
@@ -409,11 +413,13 @@ pre {
 
 #candidate-section {
   margin-top: 24px;
+  min-width: 0;
 }
 
 #candidate-list {
   display: grid;
   gap: 12px;
+  min-width: 0;
 }
 
 .candidate-option {
@@ -424,7 +430,9 @@ pre {
   cursor: pointer;
   display: grid;
   gap: 10px;
+  min-width: 0;
   padding: 16px;
+  width: 100%;
 }
 
 .candidate-option:has(input:checked),
@@ -444,21 +452,29 @@ pre {
   flex-wrap: wrap;
   gap: 8px;
   justify-content: space-between;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .candidate-rank {
   font-weight: 600;
+  min-width: 0;
 }
 
 .candidate-score {
   color: var(--text-secondary);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
+  min-width: 0;
 }
 
 .candidate-option pre {
   border-radius: 8px;
   margin: 0;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  width: 100%;
 }
 
 .fretboard-string {
