@@ -8,6 +8,7 @@ import {
   decodeAudioNotesTopK,
   parseFingeringPosition
 } from "../src/core/decoder";
+import { renderAsciiTab } from "../src/core/asciiTab";
 import {
   filterNoteEvents,
   selectSingleNoteByOnset,
@@ -217,8 +218,9 @@ describe("Python parity fixtures", () => {
         fixture.name,
         "single_best"
       );
-      // TODO(Round 4): compare fixture.expected_single_best.ascii_tab after the
-      // browser ASCII renderer is ported.
+      expect(renderAsciiTab(singleBest), `${fixture.name}:single_best.ascii_tab`).toBe(
+        fixture.expected_single_best.ascii_tab
+      );
 
       const candidates = decodeAudioNotesTopK(processedNotes, {
         topK: fixture.decode_params.top_k,
@@ -244,9 +246,10 @@ describe("Python parity fixtures", () => {
           fixture.name,
           `top_k.${index}.total_score`
         );
-        // TODO(Round 4): compare expected.ascii_tab after the browser ASCII
-        // renderer is ported.
-        void expected.ascii_tab;
+        expect(
+          renderAsciiTab(candidate.events),
+          `${fixture.name}:top_k.${index}.ascii_tab`
+        ).toBe(expected.ascii_tab);
       });
     });
   }
