@@ -7,6 +7,10 @@ The goal is not to present the project as a complete automatic transcription
 system. The goal is to release a clear, reproducible, local-first audio-to-TAB
 draft generator with honest limitations and safe demo practices.
 
+The browser MVP under `web/` is the public alpha release surface. The Python
+local web UI (`tabgen web`) is for development and regression checks; new UX
+features are not dual-implemented in both web UIs.
+
 ## 1. Product framing
 
 Before release, confirm that public-facing text consistently describes the
@@ -16,8 +20,11 @@ project as:
 - audio-only for the current MVP
 - focused on short, clean guitar audio
 - intended for monophonic or mostly single-note phrases
-- generating playable, editable TAB drafts
+- generating playable, reviewable TAB draft candidates
 - candidate-based and human-in-the-loop
+- experimental alpha
+- browser audio processing with no upload by the app
+- synthetic pitch preview, not fingering audition
 
 Avoid claiming:
 
@@ -34,8 +41,9 @@ Check that the README:
 
 - states the current MVP scope near the top
 - explains the same-pitch/different-string ambiguity
-- includes the shortest working CLI path
-- includes the local web UI command
+- identifies `web/` as the primary user-facing UI
+- identifies `tabgen web` as development/regression UI
+- includes the shortest working browser and CLI paths
 - links to current-state, roadmap, and release-planning docs
 - links to limitations or states limitations directly
 - does not overstate video-assisted capabilities
@@ -43,9 +51,9 @@ Check that the README:
 Check that docs remain internally consistent:
 
 - `docs/current_state.md`
-- `docs/audio_only_mvp.md`
-- `docs/roadmap.md`
-- `docs/codex_for_oss_plan.md`
+- `docs/browser_web_setup.md`
+- `docs/browser_web_port.md`
+- `docs/competitive_positioning.md`
 
 ## 3. License and dependency review
 
@@ -55,6 +63,7 @@ Before release:
 - confirm optional dependencies are documented as optional
 - confirm Basic Pitch setup is documented separately from core commands that do
   not require audio transcription
+- confirm browser Basic Pitch and TensorFlow.js attribution is documented
 - review whether any dependency license requires NOTICE or attribution handling
 - avoid adding large model files or generated artifacts to the repository
 
@@ -81,11 +90,29 @@ When in doubt, document reproduction steps instead of committing media files.
 
 ## 5. CI and smoke checks
 
-Before tagging a release, confirm:
+Before tagging a release, run automated checks:
 
 ```bash
-uv sync --dev
-uv run pytest
+uv run --no-sync pytest
+cd web
+npm run typecheck
+npm run test
+npm run build
+```
+
+Before tagging a release, smoke-test the browser release surface:
+
+- [ ] File picker upload -> Generate -> candidates -> preview/stop -> copy/download -> retry.
+- [ ] Drag-and-drop upload -> Generate -> candidates -> preview/stop -> copy/download -> retry.
+- [ ] Microphone recording -> Generate -> candidates -> preview/stop -> copy/download -> retry.
+- [ ] Microphone permission denied shows a useful error.
+- [ ] Invalid audio shows a useful error.
+- [ ] Built app works when served from a subpath and asset URLs resolve.
+- [ ] Mobile-width layout remains usable.
+
+Also confirm CLI help and core paths:
+
+```bash
 uv run tabgen --help
 uv run tabgen candidates 64
 uv run tabgen notes-to-tab --help
@@ -93,25 +120,23 @@ uv run tabgen audio-to-tab --help
 uv run tabgen web --help
 ```
 
-If a demo audio path is included, also check:
+If a demo audio path is included, use only copyright-safe audio and also check:
 
 ```bash
-uv pip install basic-pitch
 uv run tabgen audio-to-notes input.wav --out notes.json
 uv run tabgen audio-to-tab input.wav --out tab.txt
 uv run tabgen web --host 127.0.0.1 --port 8765
 ```
 
-## 6. Local web UI security and privacy review
+## 6. Browser app security and privacy review
 
 Before public alpha, confirm or document:
 
-- the local web UI binds to local use by default
-- upload size and file type assumptions are understood
-- temporary files are handled safely
-- filenames cannot cause path traversal
+- browser audio processing stays on device
+- upload and recording size/duration assumptions are understood
+- microphone streams are released after recording stops
 - user audio is not persisted unexpectedly
-- the project does not encourage public internet deployment of the local dev UI
+- the Python local development UI is not presented as the public release surface
 - `SECURITY.md` reflects current assumptions
 
 ## 7. Issue and contribution readiness
@@ -136,6 +161,7 @@ A public alpha release should include:
 - safe demo note
 - major implemented capabilities
 - immediate next milestones
+- feedback link to GitHub Issues
 
 Suggested title:
 
@@ -151,6 +177,7 @@ Before switching the repository to public or tagging an alpha release, verify:
 - no copyrighted audio/video fixtures are committed
 - README, package metadata, and docs use consistent product wording
 - CI passes
+- browser smoke checks are reported with actual pass/fail status
 - release notes do not overclaim transcription quality
 - commercial/mobile/hosted deployment plans remain clearly separated from the
   OSS core

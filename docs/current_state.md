@@ -8,29 +8,34 @@ It is intended as the first document to read before discussing deployment, demos
 
 `guitar-tab-agent` is a local-first guitar TAB draft generator.
 
-The current MVP takes short guitar audio, extracts note-like events, decodes them into multiple playable TAB candidates, and lets the user compare, select, play back, copy, and download the result.
+The current browser MVP takes short guitar audio, extracts note-like events in the browser, decodes them into multiple playable TAB candidates, and lets the user compare, select, preview detected notes, copy, and download the result.
 
-The generated TAB should be treated as a playable/editable draft, not exact ground-truth fingering.
+The generated TAB should be treated as playable, reviewable draft candidates, not exact ground-truth fingering.
 
 ## Current MVP status
 
-The local web UI is already usable for short audio-to-TAB experiments.
+The browser app under `web/` is already usable for short audio-to-TAB experiments and is the primary user-facing UI. The Python local web UI (`tabgen web`) remains a development/regression UI; new UX features are not dual-implemented in both web UIs.
 
 Implemented capabilities include:
 
-- local browser UI via `tabgen web`
-- short audio upload
+- static browser app in `web/`
+- in-browser Basic Pitch through `@spotify/basic-pitch`
+- TypeScript decoder parity from shared fixtures for `NoteEvent`-and-later behavior
+- short audio upload, including file picker and drag-and-drop
+- microphone recording with a 30 second cap and stream release after recording stops
 - note filtering by confidence, duration, and MIDI pitch range
-- top-k TAB candidate generation
+- top-5 TAB candidate generation
 - optional first-note position hint, such as `5s-0f`
 - optional single-note mode for mostly monophonic phrases
 - candidate selection in the web UI
-- selected candidate playback
+- synthetic pitch preview for detected notes in the selected candidate
 - SVG fretboard view for the selected candidate, with the active note highlighted during playback
 - copy/download of selected TAB
 - playback-ready event payloads
 - improved ASCII TAB readability for multi-digit frets
 - simple ergonomic decoder scoring, including movement costs and soft penalties for very high frets
+- static production build and manual GitHub Pages deployment workflow
+- Python local web UI via `tabgen web` for development and regression checks
 
 This is already useful for reducing the burden of making rough TAB drafts from audio, especially when the user is willing to review and correct the result.
 
@@ -45,8 +50,10 @@ Key improvements:
 - The user can constrain the first playable note to a known string/fret position.
 - Single-note mode can suppress near-simultaneous extra detections for monophonic phrases.
 - Candidate payloads contain event metadata for playback and later correction UI.
-- Selected candidate playback works in the browser.
+- Selected candidate synthetic pitch preview works in the browser.
 - The web UI shows a fretboard view of the selected candidate, highlighting the currently sounding note in sync with playback.
+- Microphone recording is available with a short-phrase cap and explicit stream release.
+- The browser build can be served as static assets, with a manual GitHub Pages workflow prepared.
 - TAB display blocks are wider and horizontally scrollable.
 - Adjacent multi-digit frets are now spaced more readably.
 - Close sequential events are displayed in distinct TAB columns.
@@ -89,15 +96,15 @@ This means the system can produce TAB that is pitch-plausible and playable in is
 
 Recommended positioning:
 
-A local-first tool that turns short guitar audio into playable/editable TAB drafts with multiple candidates for review.
+A local-first tool that turns short guitar audio into playable, reviewable TAB draft candidates.
 
 Safe claims:
 
 - helps reduce manual TAB drafting effort
 - generates candidate TABs from audio
-- supports local review and correction workflows
+- supports local review workflows
 - useful for short, clean, mostly single-note guitar phrases
-- designed for human-in-the-loop editing
+- designed for human-in-the-loop review and future correction
 
 Avoid claiming:
 
@@ -136,7 +143,7 @@ Audio-to-TAB is ambiguous. This tool makes the first draft fast, shows alternati
 
 Possible positioning angles:
 
-- "from audio to editable TAB draft"
+- "from audio to reviewable TAB draft candidates"
 - "candidate-based guitar TAB generation"
 - "local-first TAB draft assistant"
 - "built for review, not blind automation"
@@ -156,9 +163,9 @@ The next useful product improvements are:
 
    Let the user indicate a rough string region, such as high strings, middle strings, or low strings.
 
-3. Candidate-level playback improvements
+3. Candidate-level preview improvements
 
-   Make it faster to audition each candidate, not only the selected one.
+   Make it faster to preview the detected pitches for each candidate, not only the selected one. Current preview tones are synthetic pitch-only tones and cannot audition audible differences between same-pitch/different-string candidates.
 
 4. Minimal correction UI
 
@@ -226,7 +233,7 @@ The useful workflow is:
 1. Upload short guitar audio.
 2. Generate multiple candidates.
 3. Use first-note and single-note hints where appropriate.
-4. Listen to selected candidate playback.
+4. Preview the selected candidate's detected pitches.
 5. Copy/download the closest candidate.
 6. Manually correct fingering.
 
