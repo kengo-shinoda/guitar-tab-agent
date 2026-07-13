@@ -96,6 +96,15 @@ dependencies:
 uv sync --extra audio
 ```
 
+## Browser Web MVP
+
+The browser-only web MVP lives in `web/` and runs the audio-to-TAB draft flow
+entirely in the browser with static assets. See
+[Browser web setup](docs/browser_web_setup.md) for local development, checks,
+and prepared GitHub Pages deployment, and
+[Browser web port](docs/browser_web_port.md) for design notes and parity
+boundaries.
+
 ## CLI Examples
 
 Write `NoteEvent` JSON from audio:
