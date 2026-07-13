@@ -127,6 +127,9 @@ boundaries.
 ## Privacy
 
 The primary browser app processes audio in the browser and never uploads it.
+The published site uses Cloudflare Web Analytics for cookieless page statistics
+and Web Vitals; no audio, filenames, TAB output, or settings are transmitted,
+and local or self-hosted builds contain no analytics.
 The Python local web UI is intended for local development and regression
 checks.
 

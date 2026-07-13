@@ -179,7 +179,8 @@ served from a subpath such as GitHub Pages.
 
 There is no API server. Audio never leaves the device during generation. The
 only network traffic should be loading the app's own static assets from the
-same origin.
+same origin, except that the published GitHub Pages build loads Cloudflare Web
+Analytics and sends its cookieless production analytics beacon.
 
 ## Dependencies And Licenses
 
@@ -234,5 +235,5 @@ installed package contents and generated third-party notice requirements from
 ## Boundary With Future Monetization
 
 No monetization work lands in this milestone. The static browser app must stay
-fully functional without accounts, payments, ads, analytics, cloud storage, or a
-hosted inference service.
+fully functional without accounts, payments, ads, cloud storage, or a hosted
+inference service.
