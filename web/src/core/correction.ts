@@ -13,10 +13,28 @@ export interface CorrectionInput {
   readonly fret: number;
 }
 
+export type MoveDirection = "higher" | "lower";
+
 export function candidatePositionsForEvent(
   event: Pick<RenderedTabEventPayload, "pitch_midi">
 ): StringFretCandidate[] {
   return candidatePositionsForMidi(event.pitch_midi);
+}
+
+export function adjacentPosition(
+  event: Pick<RenderedTabEventPayload, "pitch_midi" | "string" | "fret">,
+  direction: MoveDirection
+): StringFretCandidate | null {
+  const positions = candidatePositionsForMidi(event.pitch_midi);
+  const currentIndex = positions.findIndex(
+    (position) => position.string === event.string && position.fret === event.fret
+  );
+  if (currentIndex === -1) {
+    return null;
+  }
+
+  const nextIndex = direction === "higher" ? currentIndex - 1 : currentIndex + 1;
+  return positions[nextIndex] ?? null;
 }
 
 export function applyCorrection(

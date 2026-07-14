@@ -9,11 +9,15 @@ import {
 } from "./components/AdvancedSettings";
 import { CandidateList } from "./components/CandidateList";
 import { Fretboard } from "./components/Fretboard";
-import { NoteEditor } from "./components/NoteEditor";
 import { ResultsToolbar } from "./components/ResultsToolbar";
-import { TabOutput } from "./components/TabOutput";
+import { TabGrid } from "./components/TabGrid";
 import { UploadCard } from "./components/UploadCard";
-import { applyCorrection, renderTabFromEvents } from "./core/correction";
+import {
+  adjacentPosition,
+  applyCorrection,
+  renderTabFromEvents,
+  type MoveDirection
+} from "./core/correction";
 import {
   appendCorrectionRecord,
   buildCorrectionRecord
@@ -49,6 +53,7 @@ export function App() {
   const [candidates, setCandidates] = useState<RenderedTabCandidatePayload[]>([]);
   const [selectedRank, setSelectedRank] = useState<number | null>(null);
   const [workingEvents, setWorkingEvents] = useState<RenderedTabEventPayload[]>([]);
+  const [selectedEventIndex, setSelectedEventIndex] = useState<number | null>(null);
   const [generatedSettings, setGeneratedSettings] =
     useState<AdvancedSettingsState | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -73,6 +78,7 @@ export function App() {
     clearPlaybackState();
     setSelectedRank(candidate?.rank ?? null);
     setWorkingEvents(copyEvents(candidate?.events ?? []));
+    setSelectedEventIndex(null);
   }
 
   async function handleGenerate(): Promise<void> {
@@ -80,6 +86,7 @@ export function App() {
     setError("");
     setCandidates([]);
     setWorkingEvents([]);
+    setSelectedEventIndex(null);
     setGeneratedSettings(null);
     selectCandidate(null);
 
@@ -103,6 +110,7 @@ export function App() {
       setCandidates(nextCandidates);
       setSelectedRank(nextCandidates[0]?.rank ?? null);
       setWorkingEvents(copyEvents(nextCandidates[0]?.events ?? []));
+      setSelectedEventIndex(null);
       setGeneratedSettings(settingsSnapshot);
       setStatus("");
     } catch (caught) {
@@ -174,7 +182,7 @@ export function App() {
     setStatus(`Analyzing audio... ${formatPercent(progress.percent)}`);
   }
 
-  function handleCorrection(eventIndex: number, string: number, fret: number): void {
+  function handleMove(eventIndex: number, direction: MoveDirection): void {
     if (selectedRank == null || generatedSettings == null) {
       return;
     }
@@ -186,12 +194,17 @@ export function App() {
       if (event == null) {
         throw new Error(`event_index ${eventIndex} was not found`);
       }
+      const nextPosition = adjacentPosition(event, direction);
+      if (nextPosition == null) {
+        return;
+      }
       const nextEvents = applyCorrection(workingEvents, {
         eventIndex,
-        string,
-        fret
+        string: nextPosition.string,
+        fret: nextPosition.fret
       });
       setWorkingEvents(nextEvents);
+      setSelectedEventIndex(eventIndex);
       appendCorrectionRecord(
         buildCorrectionRecord({
           candidate_rank: selectedRank,
@@ -201,8 +214,8 @@ export function App() {
           pitch_midi: event.pitch_midi,
           original_string: event.string,
           original_fret: event.fret,
-          corrected_string: string,
-          corrected_fret: fret,
+          corrected_string: nextPosition.string,
+          corrected_fret: nextPosition.fret,
           settings: generatedSettings
         })
       );
@@ -256,9 +269,13 @@ export function App() {
             previewVolume={previewVolume}
             onPreviewVolumeChange={setPreviewVolume}
           />
-          <NoteEditor events={workingEvents} onCorrect={handleCorrection} />
+          <TabGrid
+            events={workingEvents}
+            selectedEventIndex={selectedEventIndex}
+            onSelect={setSelectedEventIndex}
+            onMove={handleMove}
+          />
           <Fretboard events={workingEvents} activeDotIds={activeDotIds} />
-          <TabOutput tab={workingTab} />
           <CandidateList
             candidates={candidates}
             selectedRank={selectedRank}
