@@ -9,12 +9,19 @@ import {
 } from "./components/AdvancedSettings";
 import { CandidateList } from "./components/CandidateList";
 import { Fretboard } from "./components/Fretboard";
+import { NoteEditor } from "./components/NoteEditor";
 import { ResultsToolbar } from "./components/ResultsToolbar";
 import { TabOutput } from "./components/TabOutput";
 import { UploadCard } from "./components/UploadCard";
+import { applyCorrection, renderTabFromEvents } from "./core/correction";
+import {
+  appendCorrectionRecord,
+  buildCorrectionRecord
+} from "./core/correctionHistory";
 import {
   notesToRankedTabCandidates,
   type PipelineOptions,
+  type RenderedTabEventPayload,
   type RenderedTabCandidatePayload
 } from "./core/pipeline";
 import { noteEventFromJson } from "./core/schema";
@@ -41,12 +48,16 @@ export function App() {
   const [error, setError] = useState("");
   const [candidates, setCandidates] = useState<RenderedTabCandidatePayload[]>([]);
   const [selectedRank, setSelectedRank] = useState<number | null>(null);
+  const [workingEvents, setWorkingEvents] = useState<RenderedTabEventPayload[]>([]);
+  const [generatedSettings, setGeneratedSettings] =
+    useState<AdvancedSettingsState | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [previewVolume, setPreviewVolume] = useState(100);
   const [activeDotIds, setActiveDotIds] = useState<ReadonlySet<string>>(new Set());
 
   const selectedCandidate =
     candidates.find((candidate) => candidate.rank === selectedRank) ?? null;
+  const workingTab = renderTabFromEvents(workingEvents);
 
   useEffect(() => {
     return () => stopPlayback();
@@ -61,12 +72,15 @@ export function App() {
     stopPlayback();
     clearPlaybackState();
     setSelectedRank(candidate?.rank ?? null);
+    setWorkingEvents(copyEvents(candidate?.events ?? []));
   }
 
   async function handleGenerate(): Promise<void> {
     setStatus("");
     setError("");
     setCandidates([]);
+    setWorkingEvents([]);
+    setGeneratedSettings(null);
     selectCandidate(null);
 
     if (file == null) {
@@ -74,6 +88,7 @@ export function App() {
       return;
     }
 
+    const settingsSnapshot = { ...settings };
     setIsRunning(true);
     setStatus("Analyzing audio...");
     try {
@@ -83,10 +98,12 @@ export function App() {
       });
       const nextCandidates = notesToRankedTabCandidates(
         noteJson.map(noteEventFromJson),
-        optionsFromSettings(settings)
+        optionsFromSettings(settingsSnapshot)
       );
       setCandidates(nextCandidates);
       setSelectedRank(nextCandidates[0]?.rank ?? null);
+      setWorkingEvents(copyEvents(nextCandidates[0]?.events ?? []));
+      setGeneratedSettings(settingsSnapshot);
       setStatus("");
     } catch (caught) {
       setError(errorMessage(caught));
@@ -96,11 +113,11 @@ export function App() {
   }
 
   async function handlePlay(): Promise<void> {
-    if (selectedCandidate == null || selectedCandidate.events.length === 0) {
+    if (selectedCandidate == null || workingEvents.length === 0) {
       return;
     }
     const handle = await playEvents(
-      selectedCandidate.events,
+      workingEvents,
       {
         setHighlight: (id, active) => {
           setActiveDotIds((current) => {
@@ -127,16 +144,16 @@ export function App() {
   }
 
   async function handleCopy(): Promise<void> {
-    if (selectedCandidate?.tab) {
-      await navigator.clipboard.writeText(selectedCandidate.tab);
+    if (workingTab) {
+      await navigator.clipboard.writeText(workingTab);
     }
   }
 
   function handleDownload(): void {
-    if (!selectedCandidate?.tab) {
+    if (!workingTab) {
       return;
     }
-    const blob = new Blob([selectedCandidate.tab], {
+    const blob = new Blob([workingTab], {
       type: "text/plain;charset=utf-8"
     });
     const url = URL.createObjectURL(blob);
@@ -155,6 +172,44 @@ export function App() {
       return;
     }
     setStatus(`Analyzing audio... ${formatPercent(progress.percent)}`);
+  }
+
+  function handleCorrection(eventIndex: number, string: number, fret: number): void {
+    if (selectedRank == null || generatedSettings == null) {
+      return;
+    }
+
+    try {
+      const event = workingEvents.find(
+        (candidateEvent) => candidateEvent.index === eventIndex
+      );
+      if (event == null) {
+        throw new Error(`event_index ${eventIndex} was not found`);
+      }
+      const nextEvents = applyCorrection(workingEvents, {
+        eventIndex,
+        string,
+        fret
+      });
+      setWorkingEvents(nextEvents);
+      appendCorrectionRecord(
+        buildCorrectionRecord({
+          candidate_rank: selectedRank,
+          event_index: event.index,
+          start: event.start,
+          end: event.end,
+          pitch_midi: event.pitch_midi,
+          original_string: event.string,
+          original_fret: event.fret,
+          corrected_string: string,
+          corrected_fret: fret,
+          settings: generatedSettings
+        })
+      );
+      setError("");
+    } catch (caught) {
+      setError(errorMessage(caught));
+    }
   }
 
   return (
@@ -191,8 +246,8 @@ export function App() {
       {selectedCandidate ? (
         <>
           <ResultsToolbar
-            canPlay={selectedCandidate.events.length > 0}
-            canDownload={Boolean(selectedCandidate.tab)}
+            canPlay={workingEvents.length > 0}
+            canDownload={Boolean(workingTab)}
             isPlaying={isPlaying}
             onPlay={() => void handlePlay()}
             onStop={handleStop}
@@ -201,8 +256,9 @@ export function App() {
             previewVolume={previewVolume}
             onPreviewVolumeChange={setPreviewVolume}
           />
-          <Fretboard events={selectedCandidate.events} activeDotIds={activeDotIds} />
-          <TabOutput tab={selectedCandidate.tab} />
+          <NoteEditor events={workingEvents} onCorrect={handleCorrection} />
+          <Fretboard events={workingEvents} activeDotIds={activeDotIds} />
+          <TabOutput tab={workingTab} />
           <CandidateList
             candidates={candidates}
             selectedRank={selectedRank}
@@ -245,6 +301,12 @@ function optionalNumber(value: string): number | null {
 function optionalString(value: string): string | null {
   const trimmed = value.trim();
   return trimmed === "" ? null : trimmed;
+}
+
+function copyEvents(
+  events: readonly RenderedTabEventPayload[]
+): RenderedTabEventPayload[] {
+  return events.map((event) => ({ ...event }));
 }
 
 function formatPercent(percent: number): string {
