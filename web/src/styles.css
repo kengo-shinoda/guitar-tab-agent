@@ -413,47 +413,120 @@ details > summary {
   margin-top: 24px;
 }
 
-#note-editor-section {
+#tab-grid-section {
   margin-top: 24px;
 }
 
-.note-editor-list {
+.tab-grid-frame {
+  max-width: 100%;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.tab-grid {
+  color: var(--paper-text);
   display: grid;
-  gap: 8px;
-}
-
-.note-editor-row {
-  align-items: center;
-  background: var(--main-surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  display: grid;
-  gap: 8px;
-  grid-template-columns: minmax(0, 1fr);
-  padding: 10px;
-}
-
-.note-editor-meta {
-  color: var(--text-secondary);
-  display: flex;
-  flex-wrap: wrap;
-  font-size: 13px;
-  gap: 6px 10px;
-  min-width: 0;
-}
-
-.note-editor-index,
-.note-editor-current {
-  color: var(--text);
-  font-weight: 600;
-}
-
-.note-editor-current {
+  font-family:
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Monaco,
+    Consolas,
+    "Liberation Mono",
+    monospace;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
+  gap: 0;
+  min-width: max-content;
 }
 
-.note-editor-select-label {
-  min-width: 0;
+.tab-grid-row {
+  display: grid;
+  grid-template-columns: 3ch repeat(var(--tab-column-count), minmax(116px, 1fr));
+}
+
+.tab-grid-string-label,
+.tab-grid-cell {
+  align-items: flex-start;
+  background: var(--paper-surface);
+  border: 1px solid var(--border);
+  border-left: 0;
+  display: flex;
+  justify-content: center;
+  min-height: 86px;
+  padding: 6px 4px;
+}
+
+.tab-grid-string-label {
+  border-left: 1px solid var(--border);
+  color: var(--paper-strong);
+  font-weight: 600;
+  padding-inline: 6px;
+  position: sticky;
+  left: 0;
+  z-index: 2;
+}
+
+.tab-grid-empty {
+  color: var(--paper-line);
+}
+
+.tab-note {
+  align-items: center;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  position: relative;
+}
+
+.tab-note-button {
+  background: transparent;
+  border-color: transparent;
+  border-radius: 6px;
+  color: var(--paper-strong);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 32px;
+  min-width: 32px;
+  padding: 4px 8px;
+}
+
+.tab-note-button:hover,
+.tab-note.is-selected .tab-note-button,
+.tab-note:focus-within .tab-note-button {
+  background: color-mix(in srgb, var(--primary) 14%, var(--paper-surface));
+  border-color: var(--primary);
+}
+
+.tab-note-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  justify-content: center;
+  min-width: 6.8rem;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.tab-note:hover .tab-note-controls,
+.tab-note:focus-within .tab-note-controls,
+.tab-note.is-selected .tab-note-controls {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.tab-move-button {
+  background: var(--main-surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 10px;
+  min-height: 24px;
+  padding: 4px 8px;
+  white-space: nowrap;
+  width: 100%;
 }
 
 .fretboard-frame {
@@ -492,10 +565,6 @@ pre {
   padding: 1rem;
   white-space: pre;
   width: 240ch;
-}
-
-#tab-output {
-  margin-top: 24px;
 }
 
 #candidate-section {
@@ -611,9 +680,5 @@ pre {
 @media (min-width: 760px) {
   .advanced-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .note-editor-row {
-    grid-template-columns: minmax(10rem, 1fr) 5rem minmax(8rem, 12rem);
   }
 }

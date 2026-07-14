@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { renderAsciiTab } from "../src/core/asciiTab";
 import { candidatePositionsForMidi } from "../src/core/candidates";
 import {
+  adjacentPosition,
   applyCorrection,
   candidatePositionsForEvent,
   renderTabFromEvents
@@ -81,6 +82,83 @@ describe("candidatePositionsForEvent", () => {
     expect(candidatePositionsForEvent(event)).toEqual(
       candidatePositionsForMidi(event.pitch_midi)
     );
+  });
+});
+
+describe("adjacentPosition", () => {
+  it("returns the next higher and lower string positions from a middle position", () => {
+    const event = {
+      pitch_midi: 64,
+      string: 3,
+      fret: 9
+    };
+
+    expect(adjacentPosition(event, "higher")).toEqual({
+      string: 2,
+      fret: 5,
+      pitchMidi: 64
+    });
+    expect(adjacentPosition(event, "lower")).toEqual({
+      string: 4,
+      fret: 14,
+      pitchMidi: 64
+    });
+  });
+
+  it("returns null at the highest and lowest available string edges", () => {
+    expect(adjacentPosition({ pitch_midi: 64, string: 1, fret: 0 }, "higher")).toBe(
+      null
+    );
+    expect(adjacentPosition({ pitch_midi: 64, string: 6, fret: 24 }, "lower")).toBe(
+      null
+    );
+  });
+
+  it("matches adjacent elements from candidatePositionsForMidi", () => {
+    const pitchMidi = 64;
+    const positions = candidatePositionsForMidi(pitchMidi);
+    const current = positions[2];
+
+    expect(
+      adjacentPosition(
+        {
+          pitch_midi: pitchMidi,
+          string: current.string,
+          fret: current.fret
+        },
+        "higher"
+      )
+    ).toEqual(positions[1]);
+    expect(
+      adjacentPosition(
+        {
+          pitch_midi: pitchMidi,
+          string: current.string,
+          fret: current.fret
+        },
+        "lower"
+      )
+    ).toEqual(positions[3]);
+  });
+
+  it("feeds applyCorrection without changing other events or pitch", () => {
+    const events = sampleEvents();
+    const nextPosition = adjacentPosition(events[0], "lower");
+
+    expect(nextPosition).not.toBeNull();
+    const corrected = applyCorrection(events, {
+      eventIndex: events[0].index,
+      string: nextPosition?.string ?? 0,
+      fret: nextPosition?.fret ?? 0
+    });
+
+    expect(corrected[0]).toEqual({
+      ...events[0],
+      string: 2,
+      fret: 5,
+      pitch_midi: events[0].pitch_midi
+    });
+    expect(corrected[1]).toBe(events[1]);
   });
 });
 
